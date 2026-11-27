@@ -420,7 +420,7 @@ class CartPageBoundary extends Component {
   }
 }
 
-function CartPage({ onContinue }) {
+function CartPage({ onContinue, onCountChange }) {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [clearing, setClearing] = useState(false)
@@ -457,6 +457,7 @@ function CartPage({ onContinue }) {
     const { data, error: itemsError } = await supabase.from('item_carrinho_aluno').select('id_item,id_produto,tamanho,quantidade,preco_unitario,produto(id_produto,nome,descricao,preco,estoque,imagem_produto(caminho,principal,ordem))').eq('id_carrinho', cart.id_carrinho).order('id_item')
     if (itemsError) { setMessage(`Não foi possível carregar os itens: ${itemsError.message}`); setItems([]); setLoading(false); return }
     setItems(data || [])
+    onCountChange?.((data || []).reduce((total, item) => total + Number(item.quantidade || 0), 0))
     setLoading(false)
   }, [])
 
@@ -469,10 +470,18 @@ function CartPage({ onContinue }) {
       if (quantity < 1) {
         const { error } = await supabase.from('item_carrinho_aluno').delete().eq('id_item', item.id_item)
         if (error) throw error
-        setItems((current) => current.filter((currentItem) => currentItem.id_item !== item.id_item))
+        setItems((current) => {
+          const next = current.filter((currentItem) => currentItem.id_item !== item.id_item)
+          onCountChange?.(next.reduce((total, currentItem) => total + Number(currentItem.quantidade || 0), 0))
+          return next
+        })
         return
       }
-      setItems((current) => current.map((currentItem) => currentItem.id_item === item.id_item ? { ...currentItem, quantidade: quantity } : currentItem))
+      setItems((current) => {
+        const next = current.map((currentItem) => currentItem.id_item === item.id_item ? { ...currentItem, quantidade: quantity } : currentItem)
+        onCountChange?.(next.reduce((total, currentItem) => total + Number(currentItem.quantidade || 0), 0))
+        return next
+      })
       const { data: updated, error } = await supabase.rpc('atualizar_quantidade_item_carrinho', { p_id_item: item.id_item, p_quantidade: quantity })
       if (error) throw error
       if (!updated) throw new Error('item não encontrado no carrinho do usuário')
@@ -501,7 +510,10 @@ function CartPage({ onContinue }) {
     }
     const { error } = await supabase.from('item_carrinho_aluno').delete().eq('id_carrinho', cart.id_carrinho)
     if (error) setMessage(`NÃ£o foi possÃ­vel limpar o carrinho: ${error.message}`)
-    else setItems([])
+    else {
+      setItems([])
+      onCountChange?.(0)
+    }
     setClearing(false)
   }
 
@@ -704,7 +716,7 @@ function StorePage() {
     setAddingToCart(false)
   }
 
-  if (showCart) return <CartPageBoundary><CartPage onContinue={() => setShowCart(false)} /></CartPageBoundary>
+  if (showCart) return <CartPageBoundary><CartPage onContinue={() => setShowCart(false)} onCountChange={setCartCount} /></CartPageBoundary>
 
   return (
     <section className="store-page" aria-label="Loja" tabIndex={-1}>
