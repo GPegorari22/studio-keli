@@ -632,7 +632,7 @@ function StorePage() {
     Object.assign(targetClone.style, { left: 'auto', top: '20px', right: '72px', width: `${targetSize.width}px`, height: `${targetSize.height}px` })
     document.body.appendChild(targetClone)
     const targetRect = targetClone.getBoundingClientRect()
-    const clone = document.createElement('div')
+    const clone = source.cloneNode(true)
     clone.setAttribute('aria-hidden', 'true')
     const startX = sourceRect.left + sourceRect.width / 2
     const startY = sourceRect.top + sourceRect.height / 2
@@ -640,6 +640,9 @@ function StorePage() {
     const endY = targetRect.top + targetRect.height / 2
     const dx = endX - startX
     const dy = endY - startY
+    const flightScale = Math.min(1, 88 / Math.max(sourceRect.width, sourceRect.height))
+    const flightWidth = sourceRect.width * flightScale
+    const flightHeight = sourceRect.height * flightScale
     clone.className = 'store-page__cart-flight'
     Object.assign(clone.style, {
       position: 'fixed',
@@ -649,14 +652,10 @@ function StorePage() {
       opacity: '1',
       pointerEvents: 'none',
       objectFit: 'contain',
-      backgroundImage: `url(${JSON.stringify(source.currentSrc || source.src)})`,
-      backgroundPosition: 'center',
-      backgroundRepeat: 'no-repeat',
-      backgroundSize: 'contain',
-      left: `${sourceRect.left}px`,
-      top: `${sourceRect.top}px`,
-      width: `${sourceRect.width}px`,
-      height: `${sourceRect.height}px`,
+      left: `${startX - flightWidth / 2}px`,
+      top: `${startY - flightHeight / 2}px`,
+      width: `${flightWidth}px`,
+      height: `${flightHeight}px`,
     })
     clone.style.setProperty('--flight-x', `${dx}px`)
     clone.style.setProperty('--flight-y', `${dy}px`)
@@ -665,9 +664,9 @@ function StorePage() {
     document.body.appendChild(clone)
     clone.getBoundingClientRect()
     requestAnimationFrame(() => {
-      clone.style.animation = 'store-product-flight 1600ms cubic-bezier(.16, .72, .28, 1) both'
+      clone.style.animation = 'store-product-flight 800ms cubic-bezier(.16, .72, .28, 1) both'
     })
-    const timer = window.setTimeout(() => { clone.remove(); targetClone.remove() }, 2050)
+    const timer = window.setTimeout(() => { clone.remove(); targetClone.remove() }, 950)
     return () => {
       window.clearTimeout(timer)
       clone.remove()
@@ -695,7 +694,6 @@ function StorePage() {
     if (itemError) {
       setCartMessage('Não foi possível adicionar este produto.')
     } else {
-      animateProductToCart()
       setSelectedProduct(null)
       setCartCount((value) => value + quantity)
       setCartSuccess(true)
@@ -729,7 +727,7 @@ function StorePage() {
       <header className="store-page__header">
         <h1>Loja</h1>
         <label className="store-page__search"><span className="sr-only">Pesquisar produtos</span><input type="search" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Pesquisar produtos" /><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></svg></label>
-        <div className="store-page__header-actions"><button type="button" className={`store-page__cart-button${cartSuccess ? ' is-updated' : ''}`} aria-label={`Abrir carrinho${cartCount ? `, ${cartCount} itens` : ''}`} onClick={() => setShowCart(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h6.9a2 2 0 0 0 1.9-1.4L20 7H6" /><circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg>{cartCount > 0 && <span className="store-page__cart-badge" aria-hidden="true">{cartCount > 99 ? '99+' : cartCount}</span>}</button><Icon name="bell" /></div>
+        <div className="store-page__header-actions"><button type="button" className={`store-page__cart-button${cartSuccess ? ' is-updated' : ''}`} aria-label={`Abrir carrinho${cartCount ? `, ${cartCount} itens` : ''}`} onClick={() => { document.querySelectorAll('.store-page__cart-flight, .store-page__cart-flight-target').forEach((element) => element.remove()); setShowCart(true) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h6.9a2 2 0 0 0 1.9-1.4L20 7H6" /><circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg>{cartCount > 0 && <span className="store-page__cart-badge" aria-hidden="true">{cartCount > 99 ? '99+' : cartCount}</span>}</button><Icon name="bell" /></div>
       </header>
       <div className="store-page__hero"><img src={bannerProdutosWide} alt="Seu movimento também veste você. Produtos selecionados para acompanhar sua jornada no Studio." /></div>
       <div className="store-page__categories" aria-label="Categorias de produtos">
