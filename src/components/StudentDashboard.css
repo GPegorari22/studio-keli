@@ -2502,7 +2502,7 @@
 }
 
 .store-page__category:hover .store-page__category-visual {
-  animation: store-category-hover 820ms cubic-bezier(.16, 1, .3, 1);
+  transform: translateY(-5px) scale(1.04);
 }
 
 .store-page__category:hover .store-page__category-visual::before {
@@ -2512,7 +2512,7 @@
 
 .store-page__category:focus-visible .store-page__category-visual,
 .store-page__category:active .store-page__category-visual {
-  animation: store-category-hover 820ms cubic-bezier(.16, 1, .3, 1);
+  transform: translateY(-5px) scale(1.04);
 }
 
 .store-page__category:active .store-page__category-visual {
@@ -2588,6 +2588,7 @@
   color: var(--student-navy);
   text-align: center;
   cursor: pointer;
+  transition: transform 360ms cubic-bezier(.2, .8, .2, 1), filter 360ms ease;
 }
 
 .store-page__product::before {
@@ -3982,13 +3983,6 @@
 }
 
 /* Ajustes pontuais da Página do Aluno. */
-.student-page .student-view-content > [data-aos],
-.student-page .student-view-content > .student-hero-layout,
-.student-page .student-view-content > .student-summary,
-.student-page .student-view-content > .student-home-evolution {
-  transition-timing-function: cubic-bezier(.16, 1, .3, 1);
-}
-
 .student-page .student-view-content,
 .student-page .student-workspace.is-transitioning {
   animation-duration: 520ms;
@@ -4023,7 +4017,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .student-page [data-aos],
   .student-page .student-view-content,
   .student-page .student-workspace.is-transitioning {
     animation: none !important;

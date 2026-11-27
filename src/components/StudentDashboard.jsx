@@ -1,7 +1,5 @@
 import { Component, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import AOS from 'aos'
-import 'aos/dist/aos.css'
 import seuMovimento from '../assets/seu-movimento.png'
 import studentRibbon from '../assets/student-ribbon.png'
 import profileIcon from '../assets/student-icon-profile.png'
@@ -938,36 +936,6 @@ export default function StudentDashboard({ session, navigate }) {
   const [evolutionAnimationKey, setEvolutionAnimationKey] = useState(0)
   const [viewTransition, setViewTransition] = useState(false)
   const today = new Date()
-
-  useEffect(() => {
-    const animatedElements = document.querySelectorAll('.student-page .student-view-content > section, .student-page .student-view-content > .student-hero-layout, .student-page .student-view-content > .student-summary, .student-page .student-view-content > .student-home-evolution')
-    animatedElements.forEach((element, index) => {
-      if (!element.dataset.aos) element.dataset.aos = index % 3 === 0 ? 'fade-up' : 'fade-in'
-      if (!element.dataset.aosDuration) element.dataset.aosDuration = '560'
-      if (!element.dataset.aosEasing) element.dataset.aosEasing = 'ease-out-cubic'
-      if (!element.dataset.aosDelay) element.dataset.aosDelay = String(Math.min(index * 70, 210))
-    })
-    const scrollRoot = document.querySelector('.student-page .student-content')
-    const observer = scrollRoot ? new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) entry.target.classList.add('aos-animate')
-      })
-    }, { root: scrollRoot, threshold: 0.12 }) : null
-    animatedElements.forEach((element) => observer?.observe(element))
-    AOS.init({
-      duration: 560,
-      easing: 'ease-out-cubic',
-      once: true,
-      offset: 32,
-      mirror: false,
-      disable: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    })
-    AOS.refreshHard()
-    return () => {
-      observer?.disconnect()
-      AOS.refreshHard()
-    }
-  }, [activeView, loading])
 
   useEffect(() => {
     if (activeView === 'evolution') setEvolutionAnimationKey((key) => key + 1)
