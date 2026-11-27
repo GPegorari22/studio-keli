@@ -2411,7 +2411,7 @@
   position: relative;
   display: block;
   transform-origin: 50% 40%;
-  transition: transform 560ms cubic-bezier(.16, 1, .3, 1);
+  transition: transform 360ms cubic-bezier(.22, 1, .36, 1);
 }
 
 .store-page__category-visual::before {
@@ -2424,7 +2424,7 @@
   box-shadow: 0 8px 24px #d9848c24;
   opacity: 0;
   transform: scale(.82);
-  transition: opacity 360ms ease, transform 560ms cubic-bezier(.16, 1, .3, 1);
+  transition: opacity 240ms ease, transform 320ms cubic-bezier(.22, 1, .36, 1);
   content: '';
   pointer-events: none;
 }
@@ -2588,7 +2588,7 @@
   color: var(--student-navy);
   text-align: center;
   cursor: pointer;
-  transition: transform 360ms cubic-bezier(.2, .8, .2, 1), filter 360ms ease;
+  transition: transform 320ms cubic-bezier(.22, 1, .36, 1);
 }
 
 .store-page__product::before {

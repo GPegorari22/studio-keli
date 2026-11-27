@@ -740,15 +740,13 @@ function App({ session }) {
             onClick={() => changeModality(-1)}
           ></button>
           <div className="modalities-list">
-            {displayedModalities.map((modality, index) => (
+            {displayedModalities.map((modality) => (
               <a
                 className={`modality ${modality.featured ? 'modality--featured' : ''}`}
                 href={`#${modality.slug}`}
                 key={modality.slug}
                 aria-label={`Conheça ${modality.name}`}
                 aria-haspopup={modalityDetails[modality.slug] ? 'dialog' : undefined}
-                data-aos="fade-up"
-                data-aos-delay={index * 100}
                 onClick={(event) => {
                   const details = modalityDetails[modality.slug]
                   if (details) {
@@ -824,7 +822,7 @@ function App({ session }) {
             ></button>
 
             <div className="teachers-list">
-              {displayedTeachers.map((teacher, index) => {
+              {displayedTeachers.map((teacher) => {
                 const isModalAvailable = Boolean(teacherDetails[teacher.slug])
                 const teacherCard = (
                     <div className="teacher-card">
@@ -841,14 +839,12 @@ function App({ session }) {
                     type="button"
                     key={teacher.slug}
                     aria-label={`Conheça ${teacherDetails[teacher.slug].name}`}
-                    data-aos="fade-up"
-                    data-aos-delay={index * 100}
                     onClick={() => openTeacherModal(teacher.slug)}
                   >
                     {teacherCard}
                   </button>
                 ) : (
-                  <div className={`teacher ${teacher.featured ? 'teacher--featured' : ''}`} key={teacher.slug} data-aos="fade-up" data-aos-delay={index * 100}>
+                  <div className={`teacher ${teacher.featured ? 'teacher--featured' : ''}`} key={teacher.slug}>
                     {teacherCard}
                   </div>
                 )
@@ -880,13 +876,11 @@ function App({ session }) {
             ></button>
 
             <div className="shows-list">
-              {displayedShows.map((show, index) => (
+              {displayedShows.map((show) => (
                 <a
                   key={show.slug}
                   href={`#${show.slug}`}
                   className={`show ${show.featured ? 'show--featured' : ''} show-${show.slug}`}
-                  data-aos="fade-up"
-                  data-aos-delay={index * 100}
                   onClick={(event) => {
                     if (show.slug === 'branca-de-neve') {
                       event.preventDefault()
