@@ -1502,15 +1502,40 @@ function ProductModal({ modal, setModal, form, setForm, categories, chooseImage,
   const [controlStock, setControlStock] = useState(true)
   const [studentsOnly, setStudentsOnly] = useState(false)
   const [featured, setFeatured] = useState(false)
-  const [addingSize, setAddingSize] = useState(false)
-  const [sizeDraft, setSizeDraft] = useState('')
+  const [sizeStocks, setSizeStocks] = useState({})
   const sizes = String(form.tamanhos_disponiveis || '').split(',').map((size) => size.trim()).filter((size) => size && size.toLowerCase() !== 'único')
-  const toggleSize = (size) => setForm((current) => ({ ...current, tamanhos_disponiveis: sizes.includes(size) ? sizes.filter((item) => item !== size).join(', ') : [...sizes, size].join(', ') }))
-  const addSize = () => { const nextSize = sizeDraft.trim(); if (!nextSize || sizes.includes(nextSize)) return; setForm((current) => ({ ...current, tamanhos_disponiveis: [...sizes, nextSize].join(', ') })); setSizeDraft(''); setAddingSize(false) }
+  const updateSizes = (currentValue, size) => {
+    const currentSizes = String(currentValue || '').split(',').map((item) => item.trim()).filter((item) => item && item.toLowerCase() !== 'único')
+    const nextSizes = currentSizes.includes(size) ? currentSizes.filter((item) => item !== size) : [...currentSizes, size]
+    return nextSizes.length ? nextSizes.join(', ') : 'Único'
+  }
+  const toggleSize = (size) => setForm((current) => ({ ...current, tamanhos_disponiveis: updateSizes(current.tamanhos_disponiveis, size) }))
+  const distributeStock = (total, selectedSizes) => {
+    const quantity = Math.max(0, Number(total) || 0)
+    const base = selectedSizes.length ? Math.floor(quantity / selectedSizes.length) : 0
+    let remainder = selectedSizes.length ? quantity % selectedSizes.length : 0
+    return selectedSizes.reduce((result, size) => {
+      result[size] = base + (remainder > 0 ? 1 : 0)
+      remainder -= 1
+      return result
+    }, {})
+  }
+  useEffect(() => {
+    setSizeStocks(distributeStock(form.estoque, sizes))
+  }, [sizes.join(',')])
+  const updateTotalStock = (value) => {
+    setForm((current) => ({ ...current, estoque: value }))
+    if (sizes.length) setSizeStocks(distributeStock(value, sizes))
+  }
+  const updateSizeStock = (size, value) => {
+    const nextStocks = { ...sizeStocks, [size]: Math.max(0, Number(value) || 0) }
+    setSizeStocks(nextStocks)
+    setForm((current) => ({ ...current, estoque: Object.values(nextStocks).reduce((total, stock) => total + stock, 0) }))
+  }
   useEffect(() => {
     const button = document.querySelector('.admin-product-create-modal .admin-product-add-size')
     if (!button) return undefined
-    const handleAddSize = () => { const nextSize = window.prompt('Digite o novo tamanho:'); if (nextSize?.trim()) { const value = nextSize.trim(); if (!sizes.includes(value)) setForm((current) => ({ ...current, tamanhos_disponiveis: [...sizes, value].join(', ') })) } }
+    const handleAddSize = () => { const nextSize = window.prompt('Digite o novo tamanho:'); if (nextSize?.trim()) { const value = nextSize.trim(); setForm((current) => ({ ...current, tamanhos_disponiveis: updateSizes(current.tamanhos_disponiveis, value) })) } }
     button.addEventListener('click', handleAddSize)
     return () => button.removeEventListener('click', handleAddSize)
   }, [sizes.join(',')])
@@ -1519,13 +1544,17 @@ function ProductModal({ modal, setModal, form, setForm, categories, chooseImage,
     if (!container) return undefined
     const extraSizes = ['29', '30', '31', '32', '33', '34', '35', '36', '37', '38', '39', '40', 'PP', 'P', 'M', 'G', 'GG', 'XG']
     extraSizes.forEach((size) => {
-      if (container.querySelector(`[data-extra-size="${size}"]`)) return
+      const existingChip = container.querySelector(`[data-extra-size="${size}"]`)
+      if (existingChip) {
+        existingChip.className = sizes.includes(size) ? 'is-selected' : ''
+        return
+      }
       const chip = document.createElement('button')
       chip.type = 'button'
       chip.dataset.extraSize = size
       chip.textContent = size
       chip.className = sizes.includes(size) ? 'is-selected' : ''
-      chip.addEventListener('click', () => setForm((current) => ({ ...current, tamanhos_disponiveis: sizes.includes(size) ? sizes.filter((item) => item !== size).join(', ') : [...sizes, size].join(', ') })))
+      chip.addEventListener('click', () => setForm((current) => ({ ...current, tamanhos_disponiveis: updateSizes(current.tamanhos_disponiveis, size) })))
       container.appendChild(chip)
     })
     if (!container.querySelector('[data-letter-size-label]')) {
@@ -1546,8 +1575,8 @@ function ProductModal({ modal, setModal, form, setForm, categories, chooseImage,
     <button className="admin-settings-modal__close" type="button" onClick={() => setModal(null)} aria-label="Fechar">×</button><h3>{modal === 'create' ? 'Cadastrar Produto' : 'Editar Produto'}</h3>
     <div className="admin-product-modal-grid">
       <section className="admin-product-modal-column"><h4>1. INFORMAÇÕES BÁSICAS</h4><label>Nome Completo<input required value={form.nome} placeholder="Informe o nome do produto" onChange={(event) => setForm((current) => ({ ...current, nome: event.target.value }))} /></label><label>Descrição<textarea value={form.descricao} placeholder="Descreva o produto aqui..." onChange={(event) => setForm((current) => ({ ...current, descricao: event.target.value }))} /></label><label>Categoria<select value={form.id_categoria} onChange={(event) => setForm((current) => ({ ...current, id_categoria: event.target.value }))}><option value="">Sem categoria</option>{categories.map((category) => <option value={category.id_categoria} key={category.id_categoria}>{category.nome}</option>)}</select></label></section>
-      <section className="admin-product-modal-column"><h4>2. PREÇO E ESTOQUE</h4><label>Preço de venda:<input required min="0" step="0.01" type="number" value={form.preco} placeholder="R$ 0,00" onChange={(event) => setForm((current) => ({ ...current, preco: event.target.value }))} /></label><label>Estoque<input required min="0" type="number" value={form.estoque} placeholder="0" onChange={(event) => setForm((current) => ({ ...current, estoque: event.target.value }))} /></label><label>Controlar estoque <input className="admin-product-toggle" type="checkbox" checked={controlStock} onChange={(event) => setControlStock(event.target.checked)} /></label><small>A quantidade dos produtos em estoque será atualizada automaticamente após os pedidos processados.</small><h4>3. CONFIGURAÇÕES</h4><label>Permitir compra com o estoque esgotado <input className="admin-product-toggle" type="checkbox" /></label><label>Disponível somente para alunos matriculados <input className="admin-product-toggle" type="checkbox" checked={studentsOnly} onChange={(event) => setStudentsOnly(event.target.checked)} /></label><label>Produto em destaque <input className="admin-product-toggle" type="checkbox" checked={featured} onChange={(event) => setFeatured(event.target.checked)} /></label></section>
-      <section className="admin-product-modal-column"><h4>4. VARIAÇÕES DO PRODUTO</h4><label>Tamanhos:</label><div className="admin-product-size-chips">{['24', '25', '26', '27', '28'].map((size) => <button type="button" key={size} className={sizes.includes(size) ? 'is-selected' : ''} onClick={() => toggleSize(size)}>{size}</button>)}</div><button type="button" className="admin-product-add-size">Adicionar tamanho +</button><div className="admin-product-variants-table"><span>Tamanho</span><span>Estoque</span><span>Valor</span>{sizes.slice(0, 4).map((size) => <React.Fragment key={size}><b>{size}</b><input aria-label={'Estoque tamanho ' + size} type="number" min="0" value={form.estoque} onChange={(event) => setForm((current) => ({ ...current, estoque: event.target.value }))} /><em>R$ {Number(form.preco || 0).toFixed(2).replace('.', ',')}</em></React.Fragment>)}</div><label className="admin-product-image-upload">Imagem do produto<input type="file" accept="image/*" onChange={chooseImage} /><span>{form.imagem ? 'Imagem selecionada' : 'Adicionar imagem do produto'}</span><small>JPG, PNG ou WEBP</small></label></section>
+      <section className="admin-product-modal-column"><h4>2. PREÇO E ESTOQUE</h4><label>Preço de venda:<input required min="0" step="0.01" type="number" value={form.preco} placeholder="R$ 0,00" onChange={(event) => setForm((current) => ({ ...current, preco: event.target.value }))} /></label><label>Estoque total<input required min="0" type="number" value={form.estoque} placeholder="0" onChange={(event) => updateTotalStock(event.target.value)} /></label><small>Ao selecionar tamanhos, o estoque total será dividido igualmente entre eles. Você poderá ajustar cada tamanho abaixo.</small><label>Controlar estoque <input className="admin-product-toggle" type="checkbox" checked={controlStock} onChange={(event) => setControlStock(event.target.checked)} /></label><small>A quantidade dos produtos em estoque será atualizada automaticamente após os pedidos processados.</small><h4>3. CONFIGURAÇÕES</h4><label>Permitir compra com o estoque esgotado <input className="admin-product-toggle" type="checkbox" /></label><label>Disponível somente para alunos matriculados <input className="admin-product-toggle" type="checkbox" checked={studentsOnly} onChange={(event) => setStudentsOnly(event.target.checked)} /></label><label>Produto em destaque <input className="admin-product-toggle" type="checkbox" checked={featured} onChange={(event) => setFeatured(event.target.checked)} /></label></section>
+      <section className="admin-product-modal-column"><h4>4. VARIAÇÕES DO PRODUTO</h4><label>Tamanhos:</label><div className="admin-product-size-chips">{['24', '25', '26', '27', '28'].map((size) => <button type="button" key={size} className={sizes.includes(size) ? 'is-selected' : ''} onClick={() => toggleSize(size)}>{size}</button>)}</div><button type="button" className="admin-product-add-size">Adicionar tamanho +</button><div className="admin-product-variants-table"><span>Tamanho</span><span>Estoque</span><span>Valor</span>{sizes.map((size) => <React.Fragment key={size}><b>{size}</b><input aria-label={'Estoque tamanho ' + size} type="number" min="0" value={sizeStocks[size] ?? 0} onChange={(event) => updateSizeStock(size, event.target.value)} /><em>R$ {Number(form.preco || 0).toFixed(2).replace('.', ',')}</em></React.Fragment>)}</div><label className="admin-product-image-upload">Imagem do produto<input type="file" accept="image/*" onChange={chooseImage} /><span>{form.imagem ? 'Imagem selecionada' : 'Adicionar imagem do produto'}</span><small>JPG, PNG ou WEBP</small></label></section>
     </div>
     {error && <p className="admin-settings-error">{error}</p>}<button className="admin-settings-product-modal__submit" type="submit" disabled={saving}>{saving ? 'Salvando...' : 'CADASTRAR'}</button>
   </form></div>
@@ -1584,7 +1613,7 @@ function StudentProfileDialog({ student, onClose }) {
   const [studentDetailsLoading, setStudentDetailsLoading] = useState(false)
   const [studentDetailsError, setStudentDetailsError] = useState('')
   const [profileForm, setProfileForm] = useState({ nome: student.nome || '', email: student.email || '', telefone: student.telefone || '', cpf: student.cpf || '' })
-  const displayStudent = { ...student, ...savedStudent, ...(savedStudent.id ? profileForm : {}) }
+  const displayStudent = { ...student, ...savedStudent, ...(editing ? profileForm : {}) }
   const enrollment = '#' + String(student.id).padStart(4, '0')
   const active = /^(ativo|ativa)$/i.test(student.status?.trim())
   const tabs = [
@@ -1594,6 +1623,14 @@ function StudentProfileDialog({ student, onClose }) {
   ]
 
   useEffect(() => { dialogRef.current?.showModal() }, [])
+
+  useEffect(() => {
+    let activeRequest = true
+    supabase.rpc('dados_aluno_admin', { p_id_aluno: Number(student.id) }).then(({ data, error }) => {
+      if (activeRequest && !error && data) setSavedStudent(data)
+    })
+    return () => { activeRequest = false }
+  }, [student.id])
 
   useEffect(() => {
     if (!['overview', 'purchases'].includes(tab) || purchasesLoading || purchases.length || purchasesError) return
@@ -1671,7 +1708,7 @@ function StudentProfileDialog({ student, onClose }) {
     {tab === 'overview' ? <div className="admin-student-dialog__overview">
       <section className="admin-student-dialog__card admin-student-dialog__card--personal">
         <div className="admin-student-dialog__card-heading"><h3><Icon name="profile" />Dados gerais</h3><button type="button" onClick={openEditor}>Editar</button></div>
-        <dl><div><dt>Nome completo</dt><dd>{student.nome || 'Não informado'}</dd></div><div><dt>Data de nascimento</dt><dd>Não informado</dd></div><div><dt>E-mail</dt><dd>{student.email || 'Não informado'}</dd></div><div><dt>Telefone</dt><dd>{student.telefone || 'Não informado'}</dd></div><div><dt>CPF</dt><dd>Não informado</dd></div></dl>
+        <dl><div><dt>Nome completo</dt><dd>{displayStudent.nome || 'Não informado'}</dd></div><div><dt>Data de nascimento</dt><dd>{displayStudent.data_nascimento || 'Não informado'}</dd></div><div><dt>E-mail</dt><dd>{displayStudent.email || 'Não informado'}</dd></div><div><dt>Telefone</dt><dd>{displayStudent.telefone || 'Não informado'}</dd></div><div><dt>CPF</dt><dd>{displayStudent.cpf || 'Não informado'}</dd></div></dl>
       </section>
       <div className="admin-student-dialog__side">
         <section className="admin-student-dialog__card"><div className="admin-student-dialog__card-heading"><h3><Icon name="dance" />Turma atual</h3></div><strong className="admin-student-dialog__headline">{student.modalidade || student.turma || 'Sem turma ativa'}</strong><dl><div><dt>Nível</dt><dd>{student.turma || 'Não informado'}</dd></div><div><dt>Matrícula</dt><dd>{enrollment}</dd></div></dl><span className="admin-student-dialog__pill">{active ? 'Matrícula ativa' : student.status || 'Status não informado'}</span></section>
@@ -1686,7 +1723,7 @@ function StudentProfileDialog({ student, onClose }) {
       {editError && <p className="admin-student-dialog__edit-error" role="alert">{editError}</p>}
       <div className="admin-student-dialog__edit-actions"><button type="button" onClick={() => setEditing(false)}>Cancelar</button><button type="submit" disabled={saving}>{saving ? 'Salvando...' : 'Salvar alterações'}</button></div>
     </form>}{!editing && <div className="admin-student-dialog__detail-grid">
-      {tab === 'personal' && <><Detail label="Nome completo" value={student.nome} /><Detail label="E-mail" value={student.email} /><Detail label="Telefone" value={student.telefone} /><Detail label="CPF" value="Não informado" /></>}
+      {tab === 'personal' && <><Detail label="Nome completo" value={displayStudent.nome} /><Detail label="E-mail" value={displayStudent.email} /><Detail label="Telefone" value={displayStudent.telefone} /><Detail label="CPF" value={displayStudent.cpf} /></>}
       {tab === 'enrollment' && <><Detail label="Número da matrícula" value={enrollment} /><Detail label="Data da matrícula" value={dateLabel(student.data)} /><Detail label="Status" value={student.status || 'Não informado'} /></>}
       {tab === 'class' && <><Detail label="Turma" value={student.turma} /><Detail label="Modalidade" value={student.modalidade} /></>}
       {tab === 'attendance' && <><Detail label="Frequência" value={percentage(student.frequencia)} /><Detail label="Aulas" value={student.aulas} /><Detail label="Presenças" value={student.presencas} /></>}
@@ -1720,7 +1757,7 @@ function PurchasesDetail({ purchases, loading, error, onSettle, settlingId }) {
   if (!purchases.length) return <div className="admin-student-dialog__detail-grid"><div><dt>Compras</dt><dd>Nenhuma compra registrada</dd></div></div>
   return <div className="admin-student-dialog__purchase-list">{purchases.map((purchase) => <article key={purchase.id_pedido} className="admin-student-dialog__purchase">
     <header><strong>Pedido #{purchase.id_pedido}</strong><span>{purchase.criado_em ? dateLabel(purchase.criado_em, { day: '2-digit', month: '2-digit', year: 'numeric' }) : ''}</span></header>
-    {purchase.itens_pedido?.map((item, index) => <p key={`${purchase.id_pedido}-${index}`}><span>{item.produto?.nome || 'Produto'} <small>{item.quantidade} un. · Tam. {item.tamanho}</small></span><strong>{(Number(item.preco_unitario || 0) * Number(item.quantidade || 0)).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong></p>)}
+    {purchase.itens_pedido?.map((item, index) => <p key={`${purchase.id_pedido}-${index}`}><span>{item.produto?.nome || item.nome_produto_snapshot || 'Produto'} <small>{item.quantidade} un. · Tam. {item.tamanho}</small></span><strong>{(Number(item.preco_unitario || 0) * Number(item.quantidade || 0)).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong></p>)}
     <footer><span>{purchase.forma_pagamento === 'pix' ? 'PIX' : 'Cartão no Studio'} · {purchase.status}</span><strong>R$ {Number(purchase.total || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong></footer>
     <button type="button" className={`admin-student-dialog__settle ${purchase.status === 'concluido' ? 'is-settled' : ''}`} disabled={purchase.status === 'concluido' || settlingId === purchase.id_pedido} onClick={() => onSettle(purchase.id_pedido)}>{purchase.status === 'concluido' ? 'Baixa realizada' : settlingId === purchase.id_pedido ? 'Salvando...' : 'Dar baixa no pedido'}</button>
   </article>)}</div>

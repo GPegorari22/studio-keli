@@ -1231,7 +1231,7 @@ html[data-report-format="csv"] .admin-report-modal__exports button:nth-of-type(3
 }
 
 .admin-enrollment-modal {
-  width: min(960px, calc(100vw - 14px));
+  width: min(1240px, calc(100vw - 28px));
   max-height: calc(100svh - 14px);
   border-radius: 20px;
 }
@@ -1468,6 +1468,24 @@ html[data-report-format="csv"] .admin-report-modal__exports button:nth-of-type(3
   .admin-student-dialog__detail-grid { grid-template-columns: minmax(0, 1fr); }
   .admin-student-dialog__edit-form { grid-template-columns: minmax(0, 1fr); }
   .admin-student-dialog__metrics-list { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Tipografia legível em todos os modais administrativos. */
+.admin-page [class*="modal"] input:not([type="checkbox"]):not([type="file"]),
+.admin-page [class*="modal"] select,
+.admin-page [class*="modal"] textarea {
+  font-size: 12px !important;
+}
+
+.admin-page [class*="modal"] label,
+.admin-page [class*="modal"] legend,
+.admin-page [class*="modal"] small,
+.admin-page [class*="modal"] p {
+  font-size: 11px;
+}
+
+.admin-page [class*="modal"] button:not([class*="close"]) {
+  font-size: 12px !important;
 }
 
 .admin-settings-workspace { display: grid; gap: 16px; padding: 26px 28px 40px; color: #14253a; }
@@ -3073,41 +3091,286 @@ html[data-report-format="csv"] .admin-report-modal__exports button:nth-of-type(3
   .admin-finance-heading__actions button:nth-child(1), .admin-finance-heading__actions button:nth-child(2), .admin-finance-heading__actions button:nth-child(3) { padding-inline: 4px; }
 }
 
+/* Escala mobile legível para a área financeira. */
+@media (max-width: 520px) {
+  .admin-finance-view {
+    gap: 14px;
+    padding: 16px 12px 30px;
+  }
+
+  .admin-finance-heading,
+  .admin-finance-toolbar,
+  .admin-finance-table-card > header,
+  .admin-finance-management > header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-finance-heading {
+    gap: 12px;
+  }
+
+  .admin-finance-heading h2 {
+    margin-bottom: 5px;
+    font-size: 22px;
+  }
+
+  .admin-finance-heading p,
+  .admin-finance-toolbar p,
+  .admin-finance-table-card header p,
+  .admin-finance-management p {
+    max-width: 260px;
+    font-size: 9px;
+    line-height: 1.35;
+  }
+
+  .admin-finance-heading__actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .admin-finance-heading__actions button {
+    min-height: 28px;
+    padding: 5px 8px;
+    font-size: 8px;
+  }
+
+  .admin-finance-heading__actions button:last-child {
+    width: 28px;
+  }
+
+  .admin-finance-toolbar {
+    gap: 8px;
+  }
+
+  .admin-finance-toolbar h3 {
+    font-size: 18px;
+  }
+
+  .admin-finance-toolbar p,
+  .admin-finance-toolbar > span {
+    font-size: 8px;
+  }
+
+  .admin-finance-toolbar > button {
+    padding: 6px 9px;
+    font-size: 8px;
+  }
+
+  .admin-finance-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .admin-finance-stats article {
+    min-height: 94px;
+    gap: 5px;
+    padding: 10px;
+    border-radius: 10px;
+  }
+
+  .admin-finance-stat-top {
+    min-height: 22px;
+  }
+
+  .admin-finance-stat-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .admin-finance-stat-icon .admin-icon {
+    width: 12px;
+    height: 12px;
+  }
+
+  .admin-finance-stats small {
+    font-size: 8px;
+  }
+
+  .admin-finance-stats strong {
+    font-size: 16px;
+  }
+
+  .admin-finance-stats span {
+    font-size: 8px;
+    line-height: 1.2;
+  }
+
+  .admin-finance-main-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .admin-finance-card {
+    min-width: 0;
+    padding: 12px;
+  }
+
+  .admin-finance-card h3,
+  .admin-finance-table-card h3,
+  .admin-finance-management h3 {
+    font-size: 14px;
+  }
+
+  .admin-finance-chart-legend {
+    gap: 6px;
+    font-size: 8px;
+  }
+
+  .admin-finance-line-chart {
+    min-height: 150px;
+    margin-top: 10px;
+  }
+
+  .admin-finance-status header span {
+    font-size: 8px;
+  }
+
+  .admin-finance-donut {
+    width: 112px;
+    height: 112px;
+    margin: 14px auto;
+  }
+
+  .admin-finance-status li {
+    grid-template-columns: 8px 1fr auto;
+    gap: 6px;
+    font-size: 9px;
+  }
+
+  .admin-finance-status li i {
+    width: 8px;
+    height: 8px;
+  }
+
+  .admin-finance-status li b {
+    font-size: 9px;
+  }
+
+  .admin-finance-table-card > header {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .admin-finance-table-actions {
+    width: 100%;
+  }
+
+  .admin-finance-table-actions label {
+    flex: 1;
+    width: auto;
+  }
+
+  .admin-finance-table-wrap {
+    overflow-x: auto;
+  }
+
+  .admin-finance-table-wrap table {
+    min-width: 520px;
+    font-size: 9px;
+  }
+
+  .admin-finance-table-wrap th,
+  .admin-finance-table-wrap td {
+    padding: 8px 10px;
+  }
+
+  .admin-finance-management > header {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .admin-finance-management > header button {
+    padding: 6px 8px;
+    font-size: 8px;
+  }
+
+  .admin-finance-management-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .admin-finance-kanban-column {
+    min-height: 170px;
+    padding: 8px;
+  }
+
+  .admin-finance-kanban-heading strong {
+    font-size: 9px;
+  }
+
+  .admin-finance-kanban-heading span,
+  .admin-finance-kanban-empty {
+    font-size: 7px;
+  }
+
+  .admin-finance-billing-card {
+    gap: 6px;
+    padding: 7px;
+  }
+
+  .admin-finance-billing-avatar {
+    width: 22px;
+    height: 22px;
+    font-size: 8px;
+  }
+
+  .admin-finance-billing-info strong {
+    font-size: 8px;
+  }
+
+  .admin-finance-billing-info span,
+  .admin-finance-billing-info b,
+  .admin-finance-billing-info small {
+    font-size: 7px;
+  }
+}
+
 /* Ajustes finais do painel: escala legÃ­vel, respostas suaves e comportamento responsivo. */
 .admin-page {
-  grid-template-columns: clamp(76px, 6vw, 96px) minmax(0, 1fr);
+  grid-template-columns: calc(60 * var(--admin-unit)) minmax(0, 1fr);
+  padding-right: calc(6 * var(--admin-unit));
 }
 
 .admin-sidebar {
-  padding-top: 18px;
+  box-sizing: border-box;
+  padding-top: calc(14 * var(--admin-unit));
+  padding-left: calc(8 * var(--admin-unit));
 }
 
 .admin-sidebar nav {
-  gap: 12px;
-  margin-top: 18px;
-  padding-left: 8px;
+  box-sizing: border-box;
+  gap: calc(18 * var(--admin-unit));
+  margin-top: 0;
+  padding-left: calc(5 * var(--admin-unit));
 }
 
 .admin-sidebar button {
-  min-height: 44px;
-  height: 44px;
+  min-height: calc(37 * var(--admin-unit));
+  height: calc(37 * var(--admin-unit));
 }
 
 .admin-sidebar nav .admin-icon,
 .admin-sidebar .admin-nav-icon {
-  width: 25px;
-  height: 25px;
+  width: calc(20 * var(--admin-unit));
+  height: calc(23 * var(--admin-unit));
 }
 
 .admin-sidebar .admin-profile-button {
-  width: 44px;
-  height: 44px;
-  margin-bottom: 18px;
+  width: calc(36 * var(--admin-unit));
+  height: calc(36 * var(--admin-unit));
+  margin-bottom: calc(20 * var(--admin-unit));
 }
 
 .admin-sidebar .admin-logout .admin-icon {
-  width: 25px;
-  height: 25px;
+  width: calc(20 * var(--admin-unit));
+  height: calc(22 * var(--admin-unit));
+}
+
+.admin-sidebar .admin-logout {
+  margin-bottom: calc(8 * var(--admin-unit));
 }
 
 .admin-page button,
@@ -3214,7 +3477,7 @@ html[data-report-format="csv"] .admin-report-modal__exports button:nth-of-type(3
 
 @media (max-width: 800px) {
   .admin-page {
-    grid-template-columns: 68px minmax(0, 1fr);
+    grid-template-columns: 72px minmax(0, 1fr);
   }
 
   .admin-sidebar nav {
@@ -3239,7 +3502,7 @@ html[data-report-format="csv"] .admin-report-modal__exports button:nth-of-type(3
   }
 
   .admin-sidebar {
-    padding-top: 13px;
+    padding-top: 5px;
   }
 
   .admin-sidebar .admin-profile-button {
@@ -3312,5 +3575,686 @@ html[data-report-format="csv"] .admin-report-modal__exports button:nth-of-type(3
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
+  }
+}
+
+/* Composição final do painel administrativo em telas pequenas. */
+@media (max-width: 520px) {
+  .admin-page {
+    display: block;
+    grid-template-columns: 40px minmax(0, 1fr);
+    min-height: 100svh;
+    padding: 0 4px 62px 0;
+  }
+
+  .admin-sidebar {
+    position: fixed;
+    z-index: 20;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+    height: 58px;
+    min-height: 58px;
+    padding: 5px 6px;
+    background: var(--admin-navy);
+    box-shadow: 0 -5px 16px #0003;
+  }
+
+  .admin-sidebar .admin-profile-button,
+  .admin-sidebar .admin-logout {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    margin: 0;
+  }
+
+  .admin-sidebar nav {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    gap: 2px;
+    width: auto;
+    margin: 0 3px;
+    padding: 0;
+  }
+
+  .admin-sidebar nav button {
+    flex: 1 1 0;
+    width: auto;
+    height: 38px;
+    min-height: 38px;
+    border-radius: 11px;
+  }
+
+  .admin-sidebar button.is-active,
+  .admin-sidebar button.is-active:hover {
+    color: var(--admin-navy);
+    background: var(--admin-bg);
+    box-shadow: none;
+  }
+
+  .admin-sidebar button.is-active::before,
+  .admin-sidebar button.is-active::after {
+    display: none;
+  }
+
+  .admin-sidebar nav .admin-icon,
+  .admin-sidebar .admin-nav-icon,
+  .admin-sidebar .admin-logout .admin-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .admin-sidebar .admin-profile-button .admin-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .admin-sidebar .admin-logout .admin-icon {
+    filter: none;
+  }
+
+  .admin-sidebar {
+    padding-top: 13px;
+  }
+
+  .admin-sidebar .admin-profile-button {
+    width: 30px;
+    height: 30px;
+    min-height: 30px;
+    margin-bottom: 16px;
+  }
+
+  .admin-sidebar nav {
+    gap: 10px;
+    padding-left: 2px;
+  }
+
+  .admin-sidebar button {
+    min-height: 38px;
+    height: 38px;
+  }
+
+  .admin-sidebar nav .admin-icon,
+  .admin-sidebar .admin-nav-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .admin-surface {
+    height: calc(100svh - 8px);
+    margin: 8px 4px 0 0;
+    border-radius: 17px;
+  }
+
+  .admin-header {
+    grid-template-columns: minmax(0, 1fr) 30px;
+    grid-template-rows: 34px 28px;
+    gap: 4px 8px;
+    min-height: 76px;
+    padding: 12px 10px 8px;
+  }
+
+  .admin-header h1 {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    font-size: 15px;
+  }
+
+  .admin-search {
+    grid-column: 2;
+    grid-row: 1;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid #dce1e5;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .admin-search input {
+    display: none;
+  }
+
+  .admin-search button {
+    width: 30px;
+    height: 30px;
+  }
+
+  .admin-search .admin-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .admin-bell {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    width: 26px;
+    height: 26px;
+  }
+
+  .admin-bell .admin-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .admin-body {
+    padding: 0 9px 78px;
+  }
+
+  .admin-dashboard {
+    gap: 10px;
+  }
+
+  .admin-top-grid,
+  .admin-middle-grid,
+  .admin-bottom-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .admin-top-grid > * {
+    min-height: 0;
+  }
+
+  .admin-welcome-banner {
+    min-height: 90px;
+    aspect-ratio: 2.5 / 1;
+    border-radius: 8px;
+  }
+
+  .admin-agenda {
+    min-height: 184px;
+    height: auto;
+    transform: none;
+  }
+
+  .admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    padding: 0;
+  }
+
+  .admin-stat-card,
+  .admin-stat-card:last-child {
+    grid-column: auto;
+    min-height: 78px;
+  }
+
+  .admin-stat-label {
+    font-size: 7px;
+  }
+
+  .admin-stat-card strong {
+    font-size: 22px;
+  }
+
+  .admin-stat-card small {
+    font-size: 6px;
+  }
+
+  .admin-attendance,
+  .admin-attention,
+  .admin-students,
+  .admin-feature-banner {
+    min-height: 150px;
+  }
+}
+
+/* Header do painel: ações alinhadas em uma única faixa no celular. */
+@media (max-width: 520px) {
+  .admin-surface > .admin-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 32px 28px;
+    grid-template-rows: 38px;
+    align-items: center;
+    gap: 8px;
+    min-height: 62px;
+    padding: 10px 12px 8px;
+    border-bottom: 1px solid #e4e7e9;
+    background: #f8f8f7;
+  }
+
+  .admin-surface > .admin-header h1 {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 16px;
+    line-height: 1.1;
+  }
+
+  .admin-surface > .admin-header .admin-search {
+    grid-column: 2;
+    grid-row: 1;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+  }
+
+  .admin-surface > .admin-header .admin-search button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .admin-surface > .admin-header .admin-bell {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    width: 28px;
+    height: 32px;
+  }
+
+  .admin-surface > .admin-header .admin-bell .admin-icon {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+/* A gestao de pessoas tambem usa o header global do painel. */
+.admin-surface--alunos > .admin-header,
+.admin-surface--professores > .admin-header,
+.admin-surface--turmas > .admin-header {
+  display: grid;
+}
+
+/* Matrículas: composição legível e sem overflow no celular. */
+@media (max-width: 520px) {
+  .admin-surface--matriculas > .admin-body {
+    overflow-x: hidden;
+    padding: 0 8px 78px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments {
+    width: 100%;
+    gap: 18px;
+    padding: 10px 0 28px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__heading {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__heading h2 {
+    margin-bottom: 4px;
+    font-size: 24px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__heading p {
+    font-size: 10px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__actions {
+    flex: 0 0 auto;
+    gap: 2px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__actions button {
+    width: 30px;
+    height: 30px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__stats article {
+    min-height: 96px;
+    padding: 9px;
+    border-radius: 9px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__stats article > span {
+    width: 25px;
+    height: 25px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__stats small {
+    font-size: 8px;
+    line-height: 1.15;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__stats strong {
+    margin-top: 3px;
+    font-size: 22px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__stats em {
+    font-size: 8px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__stats .is-featured {
+    grid-column: 1 / -1;
+    min-height: 104px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__stats .is-featured strong {
+    font-size: 17px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__stats .is-featured p {
+    margin: 4px 0 9px;
+    font-size: 9px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__requests {
+    min-width: 0;
+    padding: 13px 11px;
+    border-radius: 9px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__requests > header {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__requests h3 {
+    font-size: 17px;
+    line-height: 1.05;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__requests header p {
+    font-size: 9px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__requests select,
+  .admin-surface--matriculas .admin-enrollments__search {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__table-wrap table {
+    min-width: 500px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__modalities {
+    padding: 4px 0 0;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__modalities h3 {
+    font-size: 21px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__modalities > p {
+    font-size: 10px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__modalities > .modalities-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 12px 14px 20px;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__modalities .admin-enrollments__modality {
+    width: min(100%, 190px);
+    margin-inline: auto;
+  }
+
+  .admin-surface--matriculas .admin-enrollments__modalities .modality-card {
+    height: 190px;
+  }
+}
+
+/* Perfil do aluno: modal compacto, com rolagem somente no conteúdo. */
+@media (max-width: 520px) {
+  .admin-student-dialog {
+    box-sizing: border-box;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+    width: min(500px, calc(100vw - 28px));
+    min-width: 0;
+    height: auto;
+    max-width: none;
+    max-height: calc(100svh - 28px);
+    margin: 0;
+    overflow-y: auto;
+    padding: 20px 16px 28px;
+    border-radius: 14px;
+  }
+
+  .admin-student-dialog .admin-dialog-close {
+    top: 9px;
+    right: 9px;
+  }
+
+  .admin-student-dialog__header {
+    align-items: flex-start;
+    gap: 11px;
+    padding: 0 30px 14px 0;
+  }
+
+  .admin-student-dialog__header .admin-avatar {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+  }
+
+  .admin-student-dialog__header h2 {
+    margin-bottom: 3px;
+    font-size: 20px;
+    line-height: 1.05;
+  }
+
+  .admin-student-dialog__header p {
+    margin-bottom: 6px;
+    font-size: 9px;
+    line-height: 1.2;
+  }
+
+  .admin-student-dialog__status {
+    padding: 4px 7px;
+    font-size: 8px;
+  }
+
+  .admin-student-dialog__tabs {
+    gap: 10px;
+    padding-bottom: 8px;
+  }
+
+  .admin-student-dialog__tabs button {
+    padding: 5px 0 8px;
+    font-size: 9px;
+  }
+
+  .admin-student-dialog__overview {
+    gap: 8px;
+    padding-top: 11px;
+  }
+
+  .admin-student-dialog__side {
+    gap: 8px;
+  }
+
+  .admin-student-dialog__card {
+    padding: 11px;
+    border-radius: 8px;
+  }
+
+  .admin-student-dialog__card-heading {
+    margin-bottom: 9px;
+  }
+
+  .admin-student-dialog__card-heading h3 {
+    font-size: 13px;
+  }
+
+  .admin-student-dialog__card dl {
+    gap: 8px;
+  }
+
+  .admin-student-dialog__card dd {
+    font-size: 12px;
+  }
+
+  .admin-student-dialog__headline {
+    margin-bottom: 8px;
+    font-size: 16px;
+  }
+
+  .admin-student-dialog__section {
+    padding-top: 14px;
+  }
+
+  .admin-student-dialog__section h3 {
+    margin-bottom: 11px;
+    font-size: 19px;
+  }
+
+  .admin-student-dialog__detail-grid {
+    gap: 8px;
+  }
+
+  .admin-student-dialog__detail-grid > div {
+    padding: 11px;
+  }
+}
+
+/* Configuracoes: uma coluna no celular para evitar campos comprimidos. */
+@media (max-width: 520px) {
+  .admin-surface--configuracoes .admin-settings-workspace {
+    gap: 12px;
+    padding: 14px 10px 76px;
+  }
+
+  .admin-surface--configuracoes .admin-settings-heading {
+    margin-bottom: 2px;
+  }
+
+  .admin-surface--configuracoes .admin-settings-heading h2 {
+    font-size: 22px;
+  }
+
+  .admin-surface--configuracoes .admin-settings-heading__actions {
+    gap: 8px;
+  }
+
+  .admin-surface--configuracoes .admin-settings-tabs {
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .admin-surface--configuracoes .admin-settings-tabs button {
+    min-width: 0;
+    height: 25px;
+    padding: 0 14px;
+    font-size: 8px;
+  }
+
+  .admin-surface--configuracoes .admin-settings-banner {
+    min-height: 86px;
+    aspect-ratio: auto;
+  }
+
+  .admin-surface--configuracoes .admin-settings-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 30px 14px 16px;
+  }
+
+  .admin-surface--configuracoes .admin-settings-fields input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .admin-surface--configuracoes .admin-settings-preferences {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 30px 14px 16px;
+  }
+
+  .admin-surface--configuracoes .admin-settings-preferences__details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .admin-surface--configuracoes .admin-settings-preferences__details fieldset {
+    grid-column: auto;
+  }
+
+  .admin-surface--configuracoes .admin-settings-actions {
+    justify-content: stretch;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .admin-surface--configuracoes .admin-settings-actions button,
+  .admin-surface--configuracoes .admin-settings-actions button:last-child {
+    flex: 1;
+    min-width: 0;
+    padding: 0 8px;
+  }
+}
+
+/* Navegacao inferior sempre inteira e acima do conteudo no celular. */
+@media (max-width: 520px) {
+  .admin-page {
+    padding-bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+
+  .admin-sidebar {
+    box-sizing: border-box;
+    z-index: 100;
+    bottom: 0;
+    width: 100%;
+    height: calc(64px + env(safe-area-inset-bottom));
+    min-height: calc(64px + env(safe-area-inset-bottom));
+    padding: 7px 8px env(safe-area-inset-bottom);
+  }
+
+  .admin-sidebar nav {
+    height: 100%;
+    align-items: center;
+  }
+
+  .admin-sidebar nav button,
+  .admin-sidebar .admin-profile-button,
+  .admin-sidebar .admin-logout {
+    box-sizing: border-box;
+  }
+
+  .admin-sidebar nav button {
+    height: 42px;
+    min-height: 42px;
+  }
+
+  .admin-sidebar nav button.is-active,
+  .admin-sidebar nav button.is-active:hover {
+    flex: 0 0 42px;
+    width: 42px;
+    max-width: 42px;
+    color: #fff;
+    background: var(--admin-rose);
+    border-radius: 12px;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgb(238 155 163 / 30%);
+  }
+
+  .admin-sidebar nav button.is-active .admin-icon,
+  .admin-sidebar nav button.is-active .admin-nav-icon {
+    filter: brightness(0) invert(1);
   }
 }

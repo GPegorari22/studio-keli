@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import AOS from 'aos'
-import homeBanner20 from './assets/home-banner-20.png'
-import homeBanner21 from './assets/home-banner-21.png'
-import homeBanner22 from './assets/home-banner-22.png'
+import homeBannerDance from './assets/conf-banner-24.png'
+import homeBanner2 from './assets/2.png'
+import homeBanner3 from './assets/3.png'
+import movimentoExpressao from './assets/movimento-expressao.png'
 import sapateado from './assets/sapateado.png'
 import jazz from './assets/jazz.png'
 import balletClassico from './assets/ballet-classico.png'
@@ -45,9 +46,9 @@ import { supabase } from './lib/supabase.js'
 
 const navigation = ['Modalidades', 'Studio', 'Espetáculos']
 const homepageBanners = [
-  { image: homeBanner22, alt: 'Aulas de ballet para todas as idades e níveis' },
-  { image: homeBanner21, alt: 'A dança desenvolve disciplina, expressão e evolução' },
-  { image: homeBanner20, alt: 'Dançar é transformar movimento em história' },
+  { image: homeBannerDance, alt: 'Aqui tem dança, disciplina, expressão e evolução' },
+  { image: homeBanner2, alt: 'Keli Dalpian Studio de Dança' },
+  { image: homeBanner3, alt: 'Aulas de ballet para todas as idades' },
 ]
 const studioWhatsappUrl = 'https://wa.me/5516999999999'
 const modalities = [
@@ -56,12 +57,23 @@ const modalities = [
   { name: 'Jazz', image: jazz, slug: 'jazz' },
 ]
 const teachers = [
-  { name: 'Sapateado', image: sapateado, slug: 'professora-sapateado' },
+  { name: 'Sapateado', image: professoraGenerica, slug: 'professora-sapateado' },
   { name: 'Keli Dalpian', image: professoraGenerica, slug: 'keli-dalpian', featured: true },
-  { name: 'Jazz', image: jazz, slug: 'professora-jazz' },
+  { name: 'Jazz', image: professoraGenerica, slug: 'professora-jazz' },
 ]
 
 const teacherDetails = {
+  'professora-sapateado': {
+    name: 'Professora de Sapateado',
+    image: professoraGenerica,
+    introduction: 'As aulas de Sapateado unem técnica, musicalidade e expressão em uma experiência dinâmica para cada aluno.',
+    specialties: 'Sapateado · Ritmo · Musicalidade',
+    responsibilities: [
+      { title: 'Ensino', description: 'Acompanha o desenvolvimento técnico e artístico dos alunos.' },
+      { title: 'Musicalidade', description: 'Trabalha ritmo, precisão e coordenação por meio dos sons dos passos.' },
+      { title: 'Expressão', description: 'Incentiva a criatividade e a presença em cada sequência coreográfica.' },
+    ],
+  },
   'keli-dalpian': {
     name: 'Keli Dalpian',
     image: professoraGenerica,
@@ -71,6 +83,17 @@ const teacherDetails = {
       { title: 'Direção artística', description: 'Responsável pela direção e desenvolvimento artístico do Studio.' },
       { title: 'Ensino', description: 'Atua na formação técnica e artística de bailarinos.' },
       { title: 'Coreografia', description: 'Participação na criação e preparação de apresentações e espetáculos.' },
+    ],
+  },
+  'professora-jazz': {
+    name: 'Professora de Jazz',
+    image: professoraGenerica,
+    introduction: 'O Jazz combina energia, técnica e liberdade de expressão para desenvolver confiança e presença em cena.',
+    specialties: 'Jazz · Dança contemporânea · Expressão corporal',
+    responsibilities: [
+      { title: 'Ensino', description: 'Acompanha o desenvolvimento técnico e artístico dos alunos.' },
+      { title: 'Coreografia', description: 'Cria sequências que exploram ritmo, dinâmica e interpretação.' },
+      { title: 'Expressão', description: 'Estimula a personalidade e a liberdade de movimento em cada aula.' },
     ],
   },
 }
@@ -262,6 +285,16 @@ function App({ session }) {
   }
 
   useEffect(() => {
+    if (!window.matchMedia('(max-width: 430px)').matches) return undefined
+    const timer = window.setInterval(() => {
+      setActiveModalityIndex((index) => (index + 1) % modalities.length)
+      setActiveTeacherIndex((index) => (index + 1) % teachers.length)
+      setActiveShowIndex((index) => (index + 1) % shows.length)
+    }, 5500)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
     const updateHeaderState = () => setHeaderIsCompact(window.scrollY > 72)
 
     updateHeaderState()
@@ -270,18 +303,48 @@ function App({ session }) {
   }, [])
 
   useEffect(() => {
+    if (!menuOpen) return undefined
+
+    const closeMenu = (event) => {
+      if (!event.target.closest('.site-header')) setMenuOpen(false)
+    }
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+
+    document.addEventListener('pointerdown', closeMenu)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', closeMenu)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [menuOpen])
+
+  useEffect(() => {
     const timer = window.setInterval(() => setHomeBannerIndex((index) => (index + 1) % homepageBanners.length), 6000)
     return () => window.clearInterval(timer)
   }, [])
 
   useEffect(() => {
+    const home = document.querySelector('.home-page')
+    if (!home) return undefined
+
     AOS.init({
-      once: true,
+      once: false,
+      mirror: true,
       duration: 720,
       easing: 'ease-out-cubic',
       offset: 80,
       disable: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     })
+
+    // Keep the page visible until AOS has measured all targets.
+    home.classList.add('aos-ready')
+    AOS.refreshHard()
+
+    return () => {
+      home.classList.remove('aos-ready')
+    }
   }, [])
 
   useEffect(() => {
@@ -603,9 +666,9 @@ function App({ session }) {
         </a>
 
         <button
-          className="menu-toggle"
+          className={`menu-toggle${menuOpen ? ' is-open' : ''}`}
           type="button"
-          aria-label="Abrir menu"
+          aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
         >
@@ -616,7 +679,7 @@ function App({ session }) {
 
         <nav className={menuOpen ? 'main-navigation is-open' : 'main-navigation'} aria-label="Navegação principal">
           {navigation.map((item) => (
-            <a href={`#${item.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')}`} key={item}>
+            <a href={`#${item.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')}`} key={item} onClick={() => setMenuOpen(false)}>
               {item}
               {item === 'Modalidades' && (
                 <svg viewBox="0 0 12 8" aria-hidden="true">
@@ -639,19 +702,23 @@ function App({ session }) {
 
       <section className="hero-section" aria-labelledby="home-title">
         <div className="hero-banner" id="inicio" data-aos="fade-up">
-          <div className="hero-carousel" key={homeBannerIndex}>
-            <img src={homepageBanners[homeBannerIndex].image} alt={homepageBanners[homeBannerIndex].alt} />
+          <div className="hero-carousel hero-carousel--desktop" key={homeBannerIndex}>
+            {homepageBanners[homeBannerIndex].kind === 'logo' ? (
+              <div className="hero-carousel__logo-slide">
+                <img src={logoRosa} alt={homepageBanners[homeBannerIndex].alt} />
+              </div>
+            ) : (
+              <img src={homepageBanners[homeBannerIndex].image} alt={homepageBanners[homeBannerIndex].alt} />
+            )}
+          </div>
+          <div className="hero-carousel hero-carousel--mobile">
+            <img src={movimentoExpressao} alt="Movimento e expressão — a dança que transforma corpos e histórias" />
           </div>
           <button className="hero-carousel__arrow hero-carousel__arrow--previous" type="button" aria-label="Banner anterior" onClick={() => setHomeBannerIndex((index) => (index - 1 + homepageBanners.length) % homepageBanners.length)}><span aria-hidden="true">‹</span></button>
           <button className="hero-carousel__arrow hero-carousel__arrow--next" type="button" aria-label="Próximo banner" onClick={() => setHomeBannerIndex((index) => (index + 1) % homepageBanners.length)}><span aria-hidden="true">›</span></button>
           <div className="hero-carousel__dots" aria-label="Slides do banner">{homepageBanners.map((banner, index) => <button key={banner.alt} type="button" className={index === homeBannerIndex ? 'is-active' : ''} aria-label={`Ir para o banner ${index + 1}`} onClick={() => setHomeBannerIndex(index)} />)}</div>
         </div>
 
-        <a className="scroll-indicator" href="#modalidades" aria-label="Ver modalidades" data-aos="fade-up">
-          <svg viewBox="0 0 32 20" aria-hidden="true">
-            <path d="m3 3 13 13L29 3" />
-          </svg>
-        </a>
       </section>
 
       <section
@@ -752,7 +819,7 @@ function App({ session }) {
             <button
               className="teacher-nav teacher-nav--prev"
               type="button"
-              aria-label="Professor anterior"
+              aria-label="Professora anterior"
               onClick={() => changeTeacher(-1)}
             ></button>
 
@@ -794,6 +861,7 @@ function App({ session }) {
               aria-label="Próxima professora"
               onClick={() => changeTeacher(1)}
             ></button>
+
           </div>
         </div>
       </section>
@@ -855,12 +923,6 @@ function App({ session }) {
               onClick={() => changeShow(1)}
             ></button>
           </div>
-        </div>
-      </section>
-
-      <section className="gallery-section" id="galeria" aria-label="Galeria do Studio" data-aos="fade-up">
-        <div className="gallery-grid">
-          {[gallerySolo, galleryAula, galleryBarra, galleryEnsaio, galleryAulas].map((image, index) => <figure className="gallery-photo" key={`${image}-${index}`} data-aos="fade-up" data-aos-delay={index * 100}><img src={image} alt={`Momento do Studio Keli Dalpian ${index + 1}`} /></figure>)}
         </div>
       </section>
 
@@ -1268,10 +1330,31 @@ function StudioFooter({ onBack }) {
   )
 }
 
+function useShowPageAos() {
+  useEffect(() => {
+    const page = document.querySelector('.snow-page')
+    if (!page) return undefined
+
+    AOS.init({
+      once: false,
+      mirror: true,
+      duration: 760,
+      easing: 'ease-out-cubic',
+      offset: 90,
+      disable: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    })
+
+    page.classList.add('aos-ready')
+    AOS.refreshHard()
+    return () => page.classList.remove('aos-ready')
+  }, [])
+}
+
 function AliceNoPaisDasMaravilhasPage({ onBack }) {
   const galleryImages = [gallerySolo, galleryAula, galleryBarra, galleryEnsaio, galleryAulas]
   const [menuOpen, setMenuOpen] = useState(false)
   const [headerIsCompact, setHeaderIsCompact] = useState(false)
+  useShowPageAos()
 
   useEffect(() => {
     const updateHeaderState = () => setHeaderIsCompact(window.scrollY > 72)
@@ -1298,25 +1381,25 @@ function AliceNoPaisDasMaravilhasPage({ onBack }) {
           <button className="login-button snow-page__cta" type="button" onClick={onBack}>Entrar</button>
         </header>
 
-        <section className="snow-hero" aria-label="Alice no País das Maravilhas">
+        <section className="snow-hero" aria-label="Alice no País das Maravilhas" data-aos="fade-up">
           <img src={showAliceBanner} alt="Alice no País das Maravilhas" />
           <a className="snow-hero__arrow" href="#snow-sobre-alice" aria-label="Descer para os detalhes">
             <svg viewBox="0 0 36 22" aria-hidden="true"><path d="m3 3 15 15L33 3" /></svg>
           </a>
         </section>
 
-        <section className="snow-intro" id="snow-sobre-alice">
+        <section className="snow-intro" id="snow-sobre-alice" data-aos="fade-up">
           <img className="snow-intro__flourish snow-intro__flourish--left" src={showAliceFlourish} alt="" aria-hidden="true" />
           <img className="snow-intro__flourish snow-intro__flourish--right" src={showAliceFlourish} alt="" aria-hidden="true" />
-          <img className="snow-intro__character" src={showAliceCharacter} alt="Bailarina caracterizada como Alice" />
+          <img className="snow-intro__character" data-aos="zoom-in" data-aos-delay="100" src={showAliceCharacter} alt="Bailarina caracterizada como Alice" />
           <p>Uma viagem para um mundo onde a imaginação transforma cada passo em uma nova descoberta.</p>
           <p>Em Alice no País das Maravilhas, o Studio Keli Dalpian reúne dança, fantasia e personagens inesquecíveis em uma experiência para toda a família.</p>
         </section>
 
-        <section className="gallery-section snow-gallery" id="snow-galeria-alice" aria-label="Galeria do espetáculo Alice no País das Maravilhas">
+        <section className="gallery-section snow-gallery" id="snow-galeria-alice" aria-label="Galeria do espetáculo Alice no País das Maravilhas" data-aos="fade-up">
           <div className="gallery-grid">
             {galleryImages.map((image, index) => (
-              <figure className="gallery-photo" key={`${image}-${index}`}>
+              <figure className="gallery-photo" key={`${image}-${index}`} data-aos="fade-up" data-aos-delay={index * 90}>
                 <img src={image} alt={`Momento do espetáculo Alice ${index + 1}`} />
               </figure>
             ))}
@@ -1334,6 +1417,7 @@ function BrancaDeNevePage({ onBack }) {
   const galleryPlaceholders = []
   const [menuOpen, setMenuOpen] = useState(false)
   const [headerIsCompact, setHeaderIsCompact] = useState(false)
+  useShowPageAos()
 
   useEffect(() => {
     const updateHeaderState = () => setHeaderIsCompact(window.scrollY > 72)
@@ -1357,25 +1441,25 @@ function BrancaDeNevePage({ onBack }) {
           <button className="login-button snow-page__cta" type="button" onClick={onBack}>Entrar</button>
         </header>
 
-        <section className="snow-hero" aria-label="Branca de Neve">
+        <section className="snow-hero" aria-label="Branca de Neve" data-aos="fade-up">
           <img src={showBrancaBanner} alt="Branca de Neve" />
           <a className="snow-hero__arrow" href="#snow-sobre" aria-label="Descer para os detalhes">
             <svg viewBox="0 0 36 22" aria-hidden="true"><path d="m3 3 15 15L33 3" /></svg>
           </a>
         </section>
 
-        <section className="snow-intro" id="snow-sobre">
+        <section className="snow-intro" id="snow-sobre" data-aos="fade-up">
           <img className="snow-intro__flourish snow-intro__flourish--left" src={showBrancaFlourish} alt="" aria-hidden="true" />
           <img className="snow-intro__flourish snow-intro__flourish--right" src={showBrancaFlourish} alt="" aria-hidden="true" />
-          <img className="snow-intro__character" src={showBrancaCharacter} alt="Bailarina caracterizada como Branca de Neve" />
+          <img className="snow-intro__character" data-aos="zoom-in" data-aos-delay="100" src={showBrancaCharacter} alt="Bailarina caracterizada como Branca de Neve" />
           <p>Em dezembro de 2025, o Studio Keli Dalpian apresenta uma nova versão de um clássico que atravessa gerações.</p>
           <p>Uma história de coragem, amizade e encanto, contada através da dança por nossos alunos e professores.</p>
         </section>
 
-        <section className="snow-gallery" id="snow-galeria" aria-label="Galeria do espetáculo">
+        <section className="snow-gallery" id="snow-galeria" aria-label="Galeria do espetáculo" data-aos="fade-up">
           <div className="gallery-grid">
             {galleryImages.map((image, index) => (
-              <figure className="gallery-photo" key={`${image}-${index}`}>
+              <figure className="gallery-photo" key={`${image}-${index}`} data-aos="fade-up" data-aos-delay={index * 90}>
                 <img src={image} alt={`Momento do Studio Keli Dalpian ${index + 1}`} />
               </figure>
             ))}
@@ -1402,6 +1486,7 @@ function BelaEFeraPage({ onBack }) {
   const galleryImages = [gallerySolo, galleryAula, galleryBarra, galleryEnsaio, galleryAulas]
   const [menuOpen, setMenuOpen] = useState(false)
   const [headerIsCompact, setHeaderIsCompact] = useState(false)
+  useShowPageAos()
 
   useEffect(() => {
     const updateHeaderState = () => setHeaderIsCompact(window.scrollY > 72)
@@ -1422,21 +1507,21 @@ function BelaEFeraPage({ onBack }) {
           <button className="login-button snow-page__cta" type="button" onClick={onBack}>Entrar</button>
         </header>
 
-        <section className="snow-hero" aria-label="A Bela e a Fera">
+        <section className="snow-hero" aria-label="A Bela e a Fera" data-aos="fade-up">
           <img src={showBelaFeraBanner} alt="A Bela e a Fera" />
           <a className="snow-hero__arrow" href="#bela-sobre" aria-label="Descer para os detalhes"><svg viewBox="0 0 36 22" aria-hidden="true"><path d="m3 3 15 15L33 3" /></svg></a>
         </section>
 
-        <section className="snow-intro bela-intro" id="bela-sobre">
+        <section className="snow-intro bela-intro" id="bela-sobre" data-aos="fade-up">
           <img className="snow-intro__flourish snow-intro__flourish--left" src={showAliceFlourish} alt="" aria-hidden="true" />
           <img className="snow-intro__flourish snow-intro__flourish--right" src={showAliceFlourish} alt="" aria-hidden="true" />
-          <img className="snow-intro__character" src={showBelaFeraCharacter} alt="Bailarina caracterizada como Bela" />
+          <img className="snow-intro__character" data-aos="zoom-in" data-aos-delay="100" src={showBelaFeraCharacter} alt="Bailarina caracterizada como Bela" />
           <p>Uma história de amor, coragem e transformação contada através da beleza da dança.</p>
           <p>Em A Bela e a Fera, o Studio Keli Dalpian convida o público a entrar em um mundo encantado, onde cada movimento revela a força dos sentimentos e o poder de enxergar além das aparências.</p>
         </section>
 
-        <section className="gallery-section snow-gallery bela-gallery" id="bela-galeria" aria-label="Galeria do espetáculo A Bela e a Fera">
-          <div className="gallery-grid">{galleryImages.map((image, index) => <figure className="gallery-photo" key={`${image}-${index}`}><img src={image} alt={`Momento do espetáculo A Bela e a Fera ${index + 1}`} /></figure>)}</div>
+        <section className="gallery-section snow-gallery bela-gallery" id="bela-galeria" aria-label="Galeria do espetáculo A Bela e a Fera" data-aos="fade-up">
+          <div className="gallery-grid">{galleryImages.map((image, index) => <figure className="gallery-photo" key={`${image}-${index}`} data-aos="fade-up" data-aos-delay={index * 90}><img src={image} alt={`Momento do espetáculo A Bela e a Fera ${index + 1}`} /></figure>)}</div>
         </section>
         <StudioFooter onBack={onBack} />
       </div>
@@ -1444,8 +1529,47 @@ function BelaEFeraPage({ onBack }) {
   )
 }
 
-function AnimatedNumber({ target }) {
-  return <span className="stat-number">+{target}</span>
+function AnimatedNumber({ target, duration = 1000 }) {
+  const [value, setValue] = useState(0)
+  const numberRef = useRef(null)
+  const hasStartedRef = useRef(false)
+
+  useEffect(() => {
+    const element = numberRef.current
+    if (!element || hasStartedRef.current) return undefined
+
+    const animate = () => {
+      if (hasStartedRef.current) return
+      hasStartedRef.current = true
+      const startTime = performance.now()
+
+      const update = (currentTime) => {
+        const progress = Math.min((currentTime - startTime) / duration, 1)
+        const easedProgress = 1 - ((1 - progress) ** 3)
+        setValue(Math.round(target * easedProgress))
+        if (progress < 1) window.requestAnimationFrame(update)
+      }
+
+      window.requestAnimationFrame(update)
+    }
+
+    if (!('IntersectionObserver' in window)) {
+      animate()
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        animate()
+        observer.disconnect()
+      }
+    }, { threshold: 0.45 })
+
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [duration, target])
+
+  return <span ref={numberRef} className="stat-number">+{value}</span>
 }
 
 export default App

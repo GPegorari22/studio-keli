@@ -1,4 +1,5 @@
 import { Component, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import AOS from 'aos'
 import 'aos/dist/aos.css'
 import seuMovimento from '../assets/seu-movimento.png'
@@ -513,6 +514,18 @@ function CartPage({ onContinue }) {
   const money = (value) => Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
   return <section className="student-cart-page" aria-label="Meu carrinho" tabIndex={-1}>
+    {orderRequested && <OrderRequestedModalPortal
+      items={items}
+      orderNumber={orderNumber}
+      orderDate={orderDate}
+      payment={payment}
+      subtotal={subtotal}
+      money={money}
+      imageForCartItem={imageForCartItem}
+      setMessage={setMessage}
+      onClose={() => setOrderRequested(false)}
+      onContinue={onContinue}
+    />}
     <header className="student-cart-page__header"><div><h1>Meu Carrinho</h1><p>Revise os seus itens antes de finalizar o pedido.</p></div><div className="student-cart-page__actions"><button type="button" aria-label="Carrinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h6.9a2 2 0 0 0 1.9-1.4L20 7H6" /><circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg></button><Icon name="bell" /></div></header>
     <div className="student-cart-page__body"><section className="student-cart-page__items"><div className="student-cart-page__items-heading"><h2>Itens selecionados</h2><button type="button" className="student-cart-page__clear" onClick={clearCart} disabled={!items.length || clearing}>{clearing ? 'LIMPANDO...' : 'LIMPAR CARRINHO'}</button></div>{loading ? <p>Carregando carrinho...</p> : items.length ? items.map((item) => <article className="student-cart-item" key={item.id_item}><div className="student-cart-item__image"><img src={imageForCartItem(item)} alt="" /></div><div className="student-cart-item__info"><h3>{item.produto?.nome || 'Produto'}</h3><small>{item.tamanho}</small><span> ✓ Tamanho cadastrado no produto</span><strong>{money(item.preco_unitario)}</strong></div><button type="button" className="student-cart-item__remove" onClick={() => updateQuantity(item, 0)}>× Remover</button><div className="student-cart-item__quantity"><button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); updateQuantity(item, Number(item.quantidade) - 1) }}>−</button><span>{item.quantidade}</span><button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); updateQuantity(item, Number(item.quantidade) + 1) }}>+</button></div><strong className="student-cart-item__total">{money(Number(item.preco_unitario) * Number(item.quantidade))}</strong></article>) : <p>Seu carrinho está vazio.</p>}<button type="button" className="student-cart-page__continue" onClick={onContinue}>← Continuar comprando <span>Precisa de mais algum item para sua aula?</span></button></section><aside className="student-cart-summary"><h2>Resumo do pedido</h2><p>{items.length} {items.length === 1 ? 'item' : 'itens'}</p>{items.map((item) => <div className="student-cart-summary__line" key={item.id_item}><span>{item.produto?.nome || 'Produto'}</span><strong>{money(Number(item.preco_unitario) * Number(item.quantidade))}</strong></div>)}<div className="student-cart-summary__line"><span>Subtotal</span><strong>{money(subtotal)}</strong></div><div className="student-cart-summary__line"><span>Retirada</span><strong>Grátis</strong></div><div className="student-cart-summary__total"><span>TOTAL</span><strong>{money(subtotal)}</strong></div><h3>Forma de recebimento</h3><label className="student-cart-summary__choice is-selected"><input type="radio" checked readOnly /> Retirada no Studio<small>Studio Keli Dalpian de Dança<br />Monte Alto — SP</small></label><h3>Como deseja pagar?</h3><div className="student-cart-summary__payments"><label className={payment === 'pix' ? 'is-selected' : ''}><input type="radio" name="payment" checked={payment === 'pix'} onChange={() => setPayment('pix')} /> PIX<small>Gerar código PIX</small></label><label className={payment === 'card' ? 'is-selected' : ''}><input type="radio" name="payment" checked={payment === 'card'} onChange={() => setPayment('card')} /> Cartão no Studio<small>Pagamento presencial</small></label></div><button type="button" className="student-cart-summary__finish" disabled={!items.length || orderSubmitting} onClick={requestOrder}>{orderSubmitting ? 'ENVIANDO...' : 'FINALIZAR PEDIDO'}</button>{message && <small className="student-cart-summary__message">{message}</small>}<small className="student-cart-summary__privacy">♧ Seus dados são utilizados apenas para processar seu pedido.</small></aside></div>
     {orderRequested && <div className="student-order-modal__backdrop" role="presentation" onClick={() => setOrderRequested(false)}><section className="student-order-modal" role="dialog" aria-modal="true" aria-labelledby="order-requested-title" onClick={(event) => event.stopPropagation()}><button type="button" className="student-order-modal__close" onClick={() => setOrderRequested(false)} aria-label="Fechar">×</button><h2 id="order-requested-title">Pedido solicitado!</h2><div className="student-order-modal__card"><div className="student-order-modal__meta"><span>PEDIDO Nº<strong>{orderNumber}</strong></span><span>Data do pedido<strong>{orderDate}</strong></span></div><h3>Resumo do pedido</h3><div className="student-order-modal__columns"><div>{items.map((item, index) => <div className="student-order-modal__item" key={item.id_item}><img src={imageForCartItem(item)} alt="" /><span><strong>Produto {index + 1}: {item.produto?.nome || 'Produto'}</strong><small>Categoria: Produto<br />Tamanho: {item.tamanho}<br />Quantidade: {item.quantidade}</small></span><b>{money(Number(item.preco_unitario) * Number(item.quantidade))}</b></div>)}</div><div className="student-order-modal__payment"><span>Forma de pagamento <b>{payment === 'pix' ? 'PIX' : 'Cartão no Studio'}</b></span><span>Subtotal <b>{money(subtotal)}</b></span><span>Retirada <b>Grátis</b></span><strong>Status: <b>{money(subtotal)}</b></strong><small>Pagamento pendente</small>{payment === 'pix' && <button type="button" onClick={() => setMessage('Código PIX será gerado após a confirmação do pedido.')}>GERAR CÓDIGO PIX</button>}<small>O pagamento será confirmado automaticamente após a identificação.</small></div></div><div className="student-order-modal__pickup"><strong>Onde retirar</strong><span>📍 Studio Keli Dalpian de Dança, Monte Alto — SP</span><span>Status: Pedido em preparação → Preparando → Pronto para retirada</span><small>Você receberá uma notificação quando seu pedido estiver disponível para retirada.</small></div></div><button type="button" className="student-order-modal__home" onClick={onContinue}>Página inicial →</button></section></div>}
@@ -534,7 +547,7 @@ function ProfilePage({ student, nextLesson, financial }) {
   useEffect(() => { supabase.rpc('dados_perfil_aluno').then(({ data }) => { if (data) setProfile((current) => ({ ...current, ...data })) }) }, [])
   useEffect(() => {
     let mounted = true
-    supabase.from('pedidos').select('id_pedido,forma_pagamento,status,total,criado_em,itens_pedido(quantidade,tamanho,preco_unitario,produto(nome))').order('criado_em', { ascending: false }).limit(10).then(({ data }) => { if (mounted) { setRecentOrders(data || []); setLatestOrder(data?.[0] || null) } })
+    supabase.from('pedidos').select('id_pedido,forma_pagamento,status,total,criado_em,itens_pedido(quantidade,tamanho,preco_unitario,nome_produto_snapshot,produto(nome))').order('criado_em', { ascending: false }).limit(10).then(({ data }) => { if (mounted) { setRecentOrders(data || []); setLatestOrder(data?.[0] || null) } })
     return () => { mounted = false }
   }, [])
   const formatMoney = (value) => Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -543,6 +556,30 @@ function ProfilePage({ student, nextLesson, financial }) {
   const openProfileEditor = () => { setProfileForm({ nome: profile.nome || '', email: profile.email || '', telefone: profile.telefone || '', cpf: profile.cpf || '' }); setProfileError(''); setEditingProfile(true) }
   const saveProfile = async (event) => { event.preventDefault(); if (profileSaving) return; setProfileSaving(true); setProfileError(''); const { data, error } = await supabase.rpc('atualizar_dados_perfil_aluno', { p_nome: profileForm.nome, p_email: profileForm.email, p_telefone: profileForm.telefone || null, p_cpf: profileForm.cpf || null }); if (error) setProfileError(error.message); else { setProfile((current) => ({ ...current, ...data })); setEditingProfile(false) } setProfileSaving(false) }
   return <section className="student-profile-page" aria-label="Meu perfil" tabIndex={-1}><header className="student-profile-page__header"><div><h2>Meu perfil</h2><p>Aqui você encontra todas as suas informações do seu cadastro no Studio</p></div><div><Icon name="calendar" /><span>{ptDate.format(new Date())}</span><Icon name="bell" /></div></header><div className="student-profile-page__grid"><article className="student-profile-card student-profile-card--identity"><div className="student-profile-card__avatar">{profile.foto_perfil ? <img src={profile.foto_perfil} alt="Foto do perfil" /> : <Icon name="profile" />}</div><h3>{profile.nome || 'Aluno'}</h3><small>Aluno</small><label className="student-profile-card__photo-button">{photoSaving ? 'Salvando...' : 'Alterar foto'}<input type="file" accept="image/*" onChange={handlePhoto} disabled={photoSaving} /></label>{photoMessage && <small className="student-profile-card__photo-message">{photoMessage}</small>}<div className="student-profile-card__quote">A dança é<br />o movimento da alma.</div></article><article className="student-profile-card"><h3><img className="student-profile-card__heading-icon" src={profileDataIcon} alt="" aria-hidden="true" />Dados pessoais</h3><dl><dt>Nome completo</dt><dd>{profile.nome || 'Não informado'}</dd><dt>E-mail</dt><dd>{profile.email || 'Não informado'}</dd><dt>Telefone</dt><dd>{profile.telefone || 'Não informado'}</dd><dt>CPF</dt><dd>{profile.cpf || 'Não informado'}</dd></dl><button type="button" onClick={openProfileEditor}>✎ Editar dados</button></article><article className="student-profile-card"><h3><img className="student-profile-card__heading-icon" src={profileGroupIcon} alt="" aria-hidden="true" />Minha turma</h3><strong>{nextLesson?.modalidade || 'Sem turma ativa'}</strong><dl><dt>Nível</dt><dd>{nextLesson?.turma || 'Não informado'}</dd><dt>Próxima aula</dt><dd>{nextLesson?.data ? `${dateLabel(nextLesson.data)} às ${time(nextLesson.horario_inicio)}` : 'Não agendada'}</dd></dl><span className="student-profile-card__status">● Matrícula ativa</span></article><article className="student-profile-card"><h3><img className="student-profile-card__heading-icon" src={profileFinanceIcon} alt="" aria-hidden="true" />Situação financeira</h3><dl><dt>Mensalidade atual</dt><dd>{financial?.mensalidades?.[0]?.valor ? formatMoney(financial.mensalidades[0].valor) : 'R$ 0,00'}</dd><dt>Próximo vencimento</dt><dd>{financial?.proximo_vencimento?.vencimento ? dateLabel(financial.proximo_vencimento.vencimento) : 'Nenhum'}</dd><dt>Status</dt><dd>{financial?.proximo_vencimento?.status || 'Em dia'}</dd></dl><button type="button" onClick={() => setFinanceOpen(true)}>Ver financeiro →</button></article><article className="student-profile-card"><h3><img className="student-profile-card__heading-icon" src={profilePurchaseIcon} alt="" aria-hidden="true" />Última compra</h3>{latestOrder ? <><strong>{latestOrder.itens_pedido?.[0]?.produto?.nome || 'Pedido'}</strong><dl><dt>Total</dt><dd>{formatMoney(latestOrder.total)}</dd><dt>Pedido</dt><dd>#{latestOrder.id_pedido}</dd></dl><span className="student-profile-card__status">● {latestOrder.status}</span></> : <p>Nenhuma compra registrada.</p>}<button type="button" onClick={() => setPurchasesOpen(true)}>Ver minhas compras →</button></article></div>{financeOpen && <div className="student-finance-profile__backdrop" role="presentation" onClick={() => setFinanceOpen(false)}><section className="student-finance-profile student-finance-profile--compact" role="dialog" aria-modal="true" aria-labelledby="profile-finance-title" onClick={(event) => event.stopPropagation()}><button type="button" className="student-finance-profile__close" onClick={() => setFinanceOpen(false)} aria-label="Fechar">×</button><h2 id="profile-finance-title">Resumo financeiro</h2><div className="student-finance-profile__compact-list"><div><span>Mensalidade atual</span><strong>{financial?.mensalidades?.[0]?.valor ? formatMoney(financial.mensalidades[0].valor) : 'R$ 0,00'}</strong></div><div><span>Próximo vencimento</span><strong>{financial?.proximo_vencimento?.vencimento ? dateLabel(financial.proximo_vencimento.vencimento) : 'Nenhum'}</strong></div><div><span>Status</span><strong>{financial?.proximo_vencimento?.status || 'Em dia'}</strong></div></div><button type="button" className="student-finance-profile__button" onClick={() => setFinanceOpen(false)}>Fechar</button></section></div>}{purchasesOpen && <div className="student-purchases__backdrop" role="presentation" onClick={() => setPurchasesOpen(false)}><section className="student-purchases" role="dialog" aria-modal="true" aria-labelledby="purchases-title" onClick={(event) => event.stopPropagation()}><button type="button" className="student-purchases__close" onClick={() => setPurchasesOpen(false)} aria-label="Fechar">×</button><h2 id="purchases-title">Minhas compras</h2>{recentOrders.length ? <div className="student-purchases__list">{recentOrders.map((order) => <article className="student-purchases__order" key={order.id_pedido}><header><strong>Pedido #{order.id_pedido}</strong><span>{order.criado_em ? new Intl.DateTimeFormat('pt-BR').format(new Date(order.criado_em)) : ''}</span></header><div>{(order.itens_pedido || []).map((item, index) => <p key={index}><span>{item.produto?.nome || 'Produto'} · {item.quantidade} un. · Tam. {item.tamanho}</span><strong>{formatMoney(Number(item.preco_unitario) * Number(item.quantidade))}</strong></p>)}</div><footer><span>{order.forma_pagamento === 'pix' ? 'PIX' : 'Cartão no Studio'} · {order.status}</span><strong>{formatMoney(order.total)}</strong></footer></article>)}</div> : <p className="student-purchases__empty">Você ainda não realizou compras.</p>}</section></div>}{editingProfile && <div className="student-profile-edit__backdrop" role="presentation" onClick={() => setEditingProfile(false)}><form className="student-profile-edit" role="dialog" aria-modal="true" aria-labelledby="edit-profile-title" onSubmit={saveProfile} onClick={(event) => event.stopPropagation()}><button type="button" className="student-profile-edit__close" onClick={() => setEditingProfile(false)} aria-label="Fechar">×</button><h2 id="edit-profile-title">Editar dados</h2><label>Nome completo<input value={profileForm.nome} onChange={(event) => setProfileForm({ ...profileForm, nome: event.target.value })} required /></label><label>E-mail<input type="email" value={profileForm.email} onChange={(event) => setProfileForm({ ...profileForm, email: event.target.value })} required /></label><label>Telefone<input value={profileForm.telefone} onChange={(event) => setProfileForm({ ...profileForm, telefone: event.target.value })} /></label><label>CPF<input value={profileForm.cpf} onChange={(event) => setProfileForm({ ...profileForm, cpf: event.target.value })} /></label>{profileError && <p role="alert">{profileError}</p>}<button type="submit" disabled={profileSaving}>{profileSaving ? 'Salvando...' : 'Salvar alterações'}</button></form></div>}</section>
+}
+
+function OrderRequestedModalPortal({ items, orderNumber, orderDate, payment, subtotal, money, imageForCartItem, setMessage, onClose, onContinue }) {
+  if (typeof document === 'undefined') return null
+
+  return createPortal(
+    <div className="student-order-modal__backdrop student-order-modal__backdrop--portal" role="presentation" onClick={onClose}>
+      <section className="student-order-modal" role="dialog" aria-modal="true" aria-labelledby="order-requested-title-portal" onClick={(event) => event.stopPropagation()}>
+        <button type="button" className="student-order-modal__close" onClick={onClose} aria-label="Fechar">×</button>
+        <h2 id="order-requested-title-portal">Pedido solicitado!</h2>
+        <div className="student-order-modal__card">
+          <div className="student-order-modal__meta"><span>PEDIDO Nº<strong>{orderNumber}</strong></span><span>Data do pedido<strong>{orderDate}</strong></span></div>
+          <h3>Resumo do pedido</h3>
+          <div className="student-order-modal__columns">
+            <div>{items.map((item, index) => <div className="student-order-modal__item" key={item.id_item}><img src={imageForCartItem(item)} alt="" /><span><strong>Produto {index + 1}: {item.produto?.nome || item.nome_produto_snapshot || 'Produto'}</strong><small>Categoria: Produto<br />Tamanho: {item.tamanho}<br />Quantidade: {item.quantidade}</small></span><b>{money(Number(item.preco_unitario) * Number(item.quantidade))}</b></div>)}</div>
+            <div className="student-order-modal__payment"><span>Forma de pagamento <b>{payment === 'pix' ? 'PIX' : 'Cartão no Studio'}</b></span><span>Subtotal <b>{money(subtotal)}</b></span><span>Retirada <b>Grátis</b></span><strong>Status: <b>{money(subtotal)}</b></strong><small>Pagamento pendente</small>{payment === 'pix' && <button type="button" onClick={() => setMessage('Código PIX será gerado após a confirmação do pedido.')}>GERAR CÓDIGO PIX</button>}<small>O pagamento será confirmado automaticamente após a identificação.</small></div>
+          </div>
+          <div className="student-order-modal__pickup"><strong>Onde retirar</strong><span>📍 Studio Keli Dalpian de Dança, Monte Alto — SP</span><span>Status: Pedido em preparação → Preparando → Pronto para retirada</span><small>Você receberá uma notificação quando seu pedido estiver disponível para retirada.</small></div>
+        </div>
+        <button type="button" className="student-order-modal__home" onClick={onContinue}>Página inicial →</button>
+      </section>
+    </div>,
+    document.body,
+  )
 }
 
 function StorePage() {
@@ -564,7 +601,7 @@ function StorePage() {
     let mounted = true
     Promise.all([
       supabase.from('categoria_produto').select('id_categoria,nome,descricao,status').order('nome'),
-      supabase.from('produto').select('id_produto,nome,descricao,preco,estoque,id_categoria,status,tamanhos_disponiveis,imagem_produto(caminho,principal,ordem)').order('nome'),
+      supabase.from('produto').select('id_produto,nome,descricao,preco,estoque,id_categoria,status,sku,tamanhos_disponiveis,imagem_produto(caminho,principal,ordem)').order('nome'),
     ]).then(([categoryResult, productResult]) => {
       if (!mounted) return
       const uniqueCategories = (categoryResult.data || [])
@@ -578,14 +615,14 @@ function StorePage() {
     return () => { mounted = false }
   }, [])
 
-  const visibleProducts = products.filter((product) => (selectedCategory == null || product.id_categoria === selectedCategory) && (!searchTerm.trim() || `${product.nome} ${product.descricao || ''}`.toLowerCase().includes(searchTerm.trim().toLowerCase())))
+  const visibleProducts = products.filter((product) => (selectedCategory == null || selectedCategory === 'all' || product.id_categoria === selectedCategory) && (!searchTerm.trim() || `${product.nome} ${product.descricao || ''}`.toLowerCase().includes(searchTerm.trim().toLowerCase())))
   const selectedProductCategory = selectedProduct ? categories.find((category) => category.id_categoria === selectedProduct.id_categoria) : null
   const productSizes = Array.isArray(selectedProduct?.tamanhos_disponiveis) && selectedProduct.tamanhos_disponiveis.length ? selectedProduct.tamanhos_disponiveis : ['Único']
   const imageFor = (product) => product.imagem_produto?.slice().sort((first, second) => Number(second.principal) - Number(first.principal) || first.ordem - second.ordem)[0]?.caminho || storePointeShoes
   const money = (value) => Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
   const installment = (value) => money(Number(value || 0) / 10)
   const animateProductToCart = () => {
-    const source = document.querySelector('.store-page__modal-media > img')
+    const source = document.querySelector('.store-page__modal-backdrop--portal .store-page__modal-media > img')
     const target = document.querySelector('.store-page__cart-button')
     if (!source || !target) return null
     const sourceRect = source.getBoundingClientRect()
@@ -595,7 +632,8 @@ function StorePage() {
     Object.assign(targetClone.style, { left: 'auto', top: '20px', right: '72px', width: `${targetSize.width}px`, height: `${targetSize.height}px` })
     document.body.appendChild(targetClone)
     const targetRect = targetClone.getBoundingClientRect()
-    const clone = source.cloneNode(true)
+    const clone = document.createElement('div')
+    clone.setAttribute('aria-hidden', 'true')
     const startX = sourceRect.left + sourceRect.width / 2
     const startY = sourceRect.top + sourceRect.height / 2
     const endX = targetRect.left + targetRect.width / 2
@@ -603,34 +641,42 @@ function StorePage() {
     const dx = endX - startX
     const dy = endY - startY
     clone.className = 'store-page__cart-flight'
-    Object.assign(clone.style, { left: `${sourceRect.left}px`, top: `${sourceRect.top}px`, width: `${sourceRect.width}px`, height: `${sourceRect.height}px` })
+    Object.assign(clone.style, {
+      position: 'fixed',
+      zIndex: '2147483002',
+      display: 'block',
+      visibility: 'visible',
+      opacity: '1',
+      pointerEvents: 'none',
+      objectFit: 'contain',
+      backgroundImage: `url(${JSON.stringify(source.currentSrc || source.src)})`,
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+      backgroundSize: 'contain',
+      left: `${sourceRect.left}px`,
+      top: `${sourceRect.top}px`,
+      width: `${sourceRect.width}px`,
+      height: `${sourceRect.height}px`,
+    })
     clone.style.setProperty('--flight-x', `${dx}px`)
     clone.style.setProperty('--flight-y', `${dy}px`)
     clone.style.setProperty('--flight-mid-x', `${dx * 0.52}px`)
     clone.style.setProperty('--flight-mid-y', `${dy * 0.52 - 34}px`)
     document.body.appendChild(clone)
-    const keyframes = [
-      { transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)', opacity: 1 },
-      { transform: `translate3d(${dx * 0.52}px, ${dy * 0.52 - 34}px, 0) scale(.48) rotate(7deg)`, opacity: .92, offset: .58 },
-      { transform: `translate3d(${dx}px, ${dy}px, 0) scale(.14) rotate(11deg)`, opacity: 0 },
-    ]
-    let animation
-    if (typeof clone.animate === 'function') {
-      animation = clone.animate(keyframes, { duration: 1600, easing: 'cubic-bezier(.22, .72, .28, 1)', fill: 'forwards' })
-      animation.finished.then(() => clone.remove()).catch(() => clone.remove())
-    } else {
-      requestAnimationFrame(() => clone.classList.add('is-flying'))
-    }
-    const timer = window.setTimeout(() => { clone.remove(); targetClone.remove() }, 1750)
+    clone.getBoundingClientRect()
+    requestAnimationFrame(() => {
+      clone.style.animation = 'store-product-flight 1600ms cubic-bezier(.16, .72, .28, 1) both'
+    })
+    const timer = window.setTimeout(() => { clone.remove(); targetClone.remove() }, 2050)
     return () => {
       window.clearTimeout(timer)
-      animation?.cancel()
       clone.remove()
       targetClone.remove()
     }
   }
   const addSelectedProductToCart = async () => {
-    if (!selectedProduct || !selectedProduct.estoque || addingToCart) return
+    const stock = Number(selectedProduct?.estoque) || 0
+    if (!selectedProduct || stock <= 0 || addingToCart) return
     setAddingToCart(true)
     setCartMessage('')
     const { data: { user } } = await supabase.auth.getUser()
@@ -664,6 +710,22 @@ function StorePage() {
 
   return (
     <section className="store-page" aria-label="Loja" tabIndex={-1}>
+      {selectedProduct && <StoreProductModalPortal
+        selectedProduct={selectedProduct}
+        selectedProductCategory={selectedProductCategory}
+        imageFor={imageFor}
+        money={money}
+        productSizes={productSizes}
+        selectedSize={selectedSize}
+        setSelectedSize={setSelectedSize}
+        quantity={quantity}
+        setQuantity={setQuantity}
+        addSelectedProductToCart={addSelectedProductToCart}
+        addingToCart={addingToCart}
+        cartSuccess={cartSuccess}
+        cartMessage={cartMessage}
+        onClose={() => setSelectedProduct(null)}
+      />}
       <header className="store-page__header">
         <h1>Loja</h1>
         <label className="store-page__search"><span className="sr-only">Pesquisar produtos</span><input type="search" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Pesquisar produtos" /><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></svg></label>
@@ -671,6 +733,16 @@ function StorePage() {
       </header>
       <div className="store-page__hero"><img src={bannerProdutosWide} alt="Seu movimento também veste você. Produtos selecionados para acompanhar sua jornada no Studio." /></div>
       <div className="store-page__categories" aria-label="Categorias de produtos">
+        <button
+          type="button"
+          className={`store-page__category store-page__category--all${selectedCategory === 'all' ? ' is-selected' : ''}`}
+          style={{ '--category-index': 0 }}
+          aria-pressed={selectedCategory === 'all'}
+          onClick={() => setSelectedCategory('all')}
+        >
+          <span className="store-page__category-visual"><span className="store-page__category-all-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+          <span className="store-page__category-all-label">TODOS</span>
+        </button>
         {categories.map((category, index) => (
           <button
             type="button"
@@ -687,7 +759,7 @@ function StorePage() {
         ))}
       </div>
       <section className="store-page__catalog" aria-live="polite">
-        <h2>{selectedCategory == null ? 'Recomendados' : categories.find((category) => category.id_categoria === selectedCategory)?.nome}</h2>
+        <h2>{selectedCategory == null ? 'Recomendados' : selectedCategory === 'all' ? 'Todos os produtos' : categories.find((category) => category.id_categoria === selectedCategory)?.nome}</h2>
         {loading ? <p>Carregando produtos...</p> : visibleProducts.length ? <div className="store-page__products">{visibleProducts.map((product) => <button type="button" className="store-page__product" key={product.id_produto} onClick={() => { setSelectedProduct(product); setSelectedSize(product.tamanhos_disponiveis?.[0] || 'Único'); setQuantity(1); setCartMessage(''); setCartSuccess(false) }}>{imageFor(product) ? <img src={imageFor(product)} alt="" /> : <span className="store-page__product-art" aria-hidden="true" />}<strong>{product.nome}</strong><span>{money(product.preco)}</span><em>ou 10x de {installment(product.preco)}</em><small>{product.estoque > 0 ? <>Adicionar <svg className="store-page__cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h6.9a2 2 0 0 0 1.9-1.4L20 7H6" /><circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg></> : 'Indisponível'}</small></button>)}</div> : <p>Nenhum produto disponível no momento.</p>}
       </section>
       <section className="store-page__pickup" aria-label="Ofertas e retirada de pedidos">
@@ -703,6 +775,38 @@ function StorePage() {
       </section>
       {selectedProduct && <div className="store-page__modal-backdrop" role="presentation" onClick={() => setSelectedProduct(null)}><section className="store-page__modal" role="dialog" aria-modal="true" aria-label={selectedProduct.nome} onClick={(event) => event.stopPropagation()}><button type="button" className="store-page__modal-close" aria-label="Fechar produto" onClick={() => setSelectedProduct(null)}></button><div className="store-page__modal-media">{imageFor(selectedProduct) ? <img src={imageFor(selectedProduct)} alt={selectedProduct.nome} /> : <span className="store-page__modal-art" aria-hidden="true" />}</div><div className="store-page__modal-details"><small>{selectedProductCategory?.nome || 'PRODUTO'}</small><h2>{selectedProduct.nome}</h2><p>{selectedProduct.descricao || 'Produto selecionado pelo Studio para sua rotina de dança.'}</p><strong>{money(selectedProduct.preco)}</strong><span className="store-page__modal-stock">? {Number(selectedProduct.estoque || 0) > 0 ? 'Disponível em estoque' : 'Produto sem estoque'}</span><label>Selecione o tamanho</label><div className="store-page__modal-sizes">{productSizes.map((size) => <button type="button" className={selectedSize === size ? 'is-selected' : ''} key={size} onClick={() => setSelectedSize(size)}>{size}</button>)}</div><span className="store-page__modal-size-note">? ✓ Tamanho cadastrado no produto</span><label>Quantidade</label><div className="store-page__modal-quantity"><button type="button" onClick={() => setQuantity((value) => Math.max(1, value - 1))}>-</button><span>{quantity}</span><button type="button" onClick={() => setQuantity((value) => Math.min(Number(selectedProduct.estoque || 0), value + 1))}>+</button></div><div className="store-page__modal-total"><span>Total</span><strong>{money(Number(selectedProduct.preco || 0) * quantity)}</strong></div><button className="store-page__modal-add" type="button" onClick={addSelectedProductToCart} disabled={!selectedProduct.estoque || addingToCart}>{addingToCart ? 'ADICIONANDO...' : selectedProduct.estoque ? 'ADICIONAR AO CARRINHO' : 'PRODUTO INDISPONVEL'}<svg className="store-page__cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h6.9a2 2 0 0 0 1.9-1.4L20 7H6" /><circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg></button>{cartSuccess ? <div className="store-page__modal-success" role="status">✓ Produto adicionado ao carrinho!</div> : cartMessage && <small className="store-page__modal-cart-message">{cartMessage}</small>}<small className="store-page__modal-pickup">g Retirada disponível no Studio Keli Dalpian</small></div></section></div>}
     </section>
+  )
+}
+
+function StoreProductModalPortal({ selectedProduct, selectedProductCategory, imageFor, money, productSizes, selectedSize, setSelectedSize, quantity, setQuantity, addSelectedProductToCart, addingToCart, cartSuccess, cartMessage, onClose }) {
+  if (typeof document === 'undefined') return null
+
+  return createPortal(
+    <div className="store-page__modal-backdrop store-page__modal-backdrop--portal" role="presentation" onClick={onClose}>
+      <section className="store-page__modal" role="dialog" aria-modal="true" aria-label={selectedProduct.nome} onClick={(event) => event.stopPropagation()}>
+        <button type="button" className="store-page__modal-close" aria-label="Fechar produto" onClick={onClose}></button>
+        <div className="store-page__modal-media">
+          {imageFor(selectedProduct) ? <img src={imageFor(selectedProduct)} alt={selectedProduct.nome} /> : <span className="store-page__modal-art" aria-hidden="true" />}
+        </div>
+        <div className="store-page__modal-details">
+          <small>{selectedProductCategory?.nome || 'PRODUTO'}</small>
+          <h2>{selectedProduct.nome}</h2>
+          <p>{selectedProduct.descricao || 'Produto selecionado pelo Studio para sua rotina de dança.'}</p>
+          <strong>{money(selectedProduct.preco)}</strong>
+          <span className="store-page__modal-stock">✓ {Number(selectedProduct.estoque || 0) > 0 ? 'Disponível em estoque' : 'Produto sem estoque'}</span>
+          <label>Selecione o tamanho</label>
+          <div className="store-page__modal-sizes">{productSizes.map((size) => <button type="button" className={selectedSize === size ? 'is-selected' : ''} key={size} onClick={() => setSelectedSize(size)}>{size}</button>)}</div>
+          <span className="store-page__modal-size-note">✓ Tamanho cadastrado no produto</span>
+          <label>Quantidade</label>
+          <div className="store-page__modal-quantity"><button type="button" onClick={() => setQuantity((value) => Math.max(1, value - 1))}>-</button><span>{quantity}</span><button type="button" onClick={() => setQuantity((value) => Math.min(Number(selectedProduct.estoque || 0), value + 1))}>+</button></div>
+          <div className="store-page__modal-total"><span>Total</span><strong>{money(Number(selectedProduct.preco || 0) * quantity)}</strong></div>
+          <button className="store-page__modal-add" type="button" onClick={addSelectedProductToCart} disabled={Number(selectedProduct.estoque) <= 0 || addingToCart}>{addingToCart ? 'ADICIONANDO...' : Number(selectedProduct.estoque) > 0 ? 'ADICIONAR AO CARRINHO' : 'PRODUTO INDISPONÍVEL'}<svg className="store-page__cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h6.9a2 2 0 0 0 1.9-1.4L20 7H6" /><circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg></button>
+          {cartSuccess ? <div className="store-page__modal-success" role="status">✓ Produto adicionado ao carrinho!</div> : cartMessage && <small className="store-page__modal-cart-message">{cartMessage}</small>}
+          <small className="store-page__modal-pickup">Retirada disponível no Studio Keli Dalpian</small>
+        </div>
+      </section>
+    </div>,
+    document.body,
   )
 }
 

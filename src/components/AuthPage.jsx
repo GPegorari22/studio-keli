@@ -155,10 +155,13 @@ export default function AuthPage({ mode, session, loading, callback, initialErro
         savePendingAccess(null)
         setPassword('')
         setCompleted(true)
-        const { data: adminAccess } = await supabase.rpc('is_admin')
+        const { data: adminAccess, error: adminAccessError } = await supabase.rpc('is_admin')
         if (adminAccess === true) { navigate('admin'); return }
-        const { data: teacherAccess } = await supabase.rpc('is_professora')
-        navigate(teacherAccess === true ? 'professora' : 'transicao-aluno')
+        const { data: teacherPanel, error: teacherPanelError } = await supabase.rpc('painel_professora')
+        const canOpenTeacherArea = !adminAccessError
+          && !teacherPanelError
+          && Boolean(teacherPanel?.professora?.id)
+        navigate(canOpenTeacherArea ? 'professora' : 'aluno')
       })
     } else if (currentStep === 1) {
       requestConfirmationLink()
@@ -177,7 +180,7 @@ export default function AuthPage({ mode, session, loading, callback, initialErro
         if (!mounted.current) return
         setPassword('')
         setConfirmation('')
-        navigate('transicao-aluno')
+        navigate('aluno')
       })
     }
   }
